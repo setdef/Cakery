@@ -1092,16 +1092,17 @@ class MacOSTest < Minitest::Test
     assert find(@office.timer_panel.panel.content_view, Step::NSTextField) { |label| label.string_value == "49 min left, Tobias Marsh" }
   end
 
-  # The spinner is movement that the office adds. The setting is the Mac's, so this stands in where the
-  # office asks for it, and tells the office of a change as macOS does.
+  # The spinner is movement that the office adds. The setting is the Mac's, so this stands in for both of its
+  # answers where the office asks for it, and tells the office of a change as macOS does.
   def test_with_reduce_motion_the_oven_s_timer_has_no_spinner
+    asked = MacOS::Build.method(:motion?)
+    MacOS::Build.define_singleton_method(:motion?) { true }
     choose("Kitchen", "putNextCakeIn:")
     content = @office.timer_panel.panel.content_view
     spinner = find(content, Step::NSProgressIndicator)
     changed = -> { Step::NSWorkspace.shared_workspace.notification_center.post_notification_name(Step::NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification, object: nil) }
 
     refute spinner.hidden?
-    asked = MacOS::Build.method(:motion?)
     MacOS::Build.define_singleton_method(:motion?) { false }
     changed.call
 
@@ -1295,7 +1296,8 @@ class MacOSTest < Minitest::Test
     end
   end
 
-  # Prints what somebody sees of the app once the main window of a bakery with the sample shows.
+  # Prints what somebody sees of the app once the main window of a bakery with the sample shows. Its height tells whether it is as somebody
+  # left it: on a small screen, no width but the least one fits.
   OPENED = <<~'RUBY'
     place = ENV.fetch("PLACE")
     Bakery::Folder.new(place).then { |folder| Bakery::Sample.visit(folder.records) && folder.close }
@@ -1305,7 +1307,7 @@ class MacOSTest < Minitest::Test
     app = Step::NSApplication.shared_application
     Step::NSTimer.scheduled_timer_with_time_interval(0.1, repeats: true) do |_|
       window = app.windows.to_a.find { |one| one.visible? && one.title == "Bakery" } or next
-      print [Step::NSBundle.main_bundle.bundle_identifier, Step::NSProcessInfo.process_info.process_name, window.subtitle, app.main_menu.item_at_index(0).title, window.frame.size.width.round].join(", ")
+      print [Step::NSBundle.main_bundle.bundle_identifier, Step::NSProcessInfo.process_info.process_name, window.subtitle, app.main_menu.item_at_index(0).title, window.frame.size.height.round].join(", ")
       $stdout.flush
       exit!(0)
     end
@@ -1316,14 +1318,20 @@ class MacOSTest < Minitest::Test
   def test_the_bakery_opens_as_an_app_of_its_own_as_somebody_left_it_in_a_clone
     app = OwnApp.new("Check")
     clone = "#{app.identifier}.clone"
-    FileUtils.rm_f(app.settings)
-    File.write(app.settings(clone), app.plist("NSWindow Frame #{app.identifier} office" => "100 100 1200 640 0 0 1728 1086 ", "NSWindow Frame Other" => "1"))
+    # Not by their files, since macOS goes on with what it read of those before.
+    defaults = Step::NSUserDefaults.standard_user_defaults
+    defaults.remove_persistent_domain_for_name(app.identifier)
+    defaults.set_persistent_domain({ "NSWindow Frame #{app.identifier} office" => "100 100 1200 600 0 0 1728 1086 ", "NSWindow Frame Other" => "1" }, for_name: clone)
     Dir.mktmpdir do |place|
       script = "Bakery::MacOS::Memory.new(Bakery::MacOS.trial, #{clone.dump})\n#{OPENED}"
 
-      assert_equal "#{app.identifier}, Cakery, This Week, Cakery, 1200", app.said(script, PLACE: place)
+      said = app.said(script, PLACE: place)
+
+      # macOS can have something to say first.
+      assert_equal "#{app.identifier}, Cakery, This Week, Cakery, 600", said.lines.last, said
     end
   ensure
+    [app.identifier, clone].each { |name| defaults&.remove_persistent_domain_for_name(name) }
     FileUtils.rm_f([app.settings, app.settings(clone)])
   end
 

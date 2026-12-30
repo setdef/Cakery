@@ -73,6 +73,8 @@ class MacOSClicksTest < Minitest::Test
 
   def test_a_click_on_the_meter_of_a_shelf_goes_to_the_shelf
     table = room("Pantry").table
+    # A small screen has no room for the last column.
+    table.scroll_column_to_visible(4)
     meter = table.view_at_column(4, row: 3, make_if_necessary: true)
     takers = takers(meter, 0.9)
 

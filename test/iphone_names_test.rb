@@ -90,6 +90,10 @@ class IPhoneNamesTest < Minitest::Test
     assert_empty unknown.uniq
   end
 
+  # Those of the lists that came after the first SDK that the app can be made with, by the version that brought them. An SDK from
+  # before doesn't have them.
+  CAME = { "UIArrangementViewController" => "27.1" }.transform_values { |version| Gem::Version.new(version) }.freeze
+
   # The lists say it of the SDK that this runs with, so a later one can add to them.
   def test_every_view_of_uikit_is_in_the_app_or_left_out_with_a_reason
     lists = Module.new { module_eval(File.read(File.join(FOLDER, "screens/ios/pieces.rb"))) }::Bakery::IOS
@@ -97,7 +101,10 @@ class IPhoneNamesTest < Minitest::Test
     above = headers.flat_map { |path| File.read(path, encoding: "UTF-8").scan(/^[^@\n]*@interface\s+(\w+)\s*(?:<[^>]*>)?\s*:\s*(\w+)/) }.to_h
     views = above.keys.select { |name| ancestry(name, above).intersect?(%w[UIView UIViewController]) }
 
-    assert_equal views.sort, (lists::PIECES.keys + lists::LEFT_OUT.keys).sort
+    sdk = Gem::Version.new(JSON.parse(File.read(File.join(SDK, "SDKSettings.json"))).fetch("Version"))
+    listed = (lists::PIECES.keys + lists::LEFT_OUT.keys).reject { |name| CAME.fetch(name, sdk) > sdk }
+
+    assert_equal [[], []], [views - listed, listed - views]
     lists::PIECES.each_value { |_, file| assert(FILES.any? { |path| File.basename(path) == file }, file) }
   end
 
