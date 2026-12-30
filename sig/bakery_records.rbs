@@ -1,0 +1,452 @@
+# What the bakery asks of whatever keeps its records, which is an interface for each kind of thing, and what keeps them.
+
+module Bakery
+  # The repository of the orders.
+  interface _Orders
+    include _OrdersToDo
+    include _Samples
+    def next_id: () -> String
+    def next_number: () -> Integer
+    def all: () -> Array[Order]
+    def schedule: () -> Schedule
+    def find: (String id) -> Order?
+    def there?: (String id) -> bool
+    def heard_of?: (String id) -> bool
+    def empty?: () -> bool
+    def canceled: () -> Array[Order]
+    def unsettled: () -> Array[Order]
+    def in_oven?: (String id) -> bool
+    def of_customers: (Array[String] customers) -> Array[String]
+    def entered_for: () -> Array[String]
+    def disagreements: (Order order) -> Hash[String, Array[[value, String?]]]
+    def shapes: () -> Array[String]
+    def version: () -> Integer
+    def changed_last: () -> String?
+    def add: (Order order) -> void
+    def save: (Order order, *Symbol parts) -> void
+    def look_at_the_clock: () -> void
+  end
+
+  # What every repository says of the sample, and the ids of all that it has.
+  interface _Samples
+    def ids: () -> Array[String]
+    def samples: () -> Array[String]
+    def sample?: (String id) -> bool
+    def remove: (String id) -> void
+  end
+
+  # The repository of what customers paid.
+  interface _Payments
+    def next_id: () -> String
+    def of: (String order) -> Array[Payment]
+    def save: (Payment payment) -> void
+    def remove: (String id) -> void
+  end
+
+  # The repository of how the bakery works.
+  interface _Settings
+    include _PriceList
+    def name: () -> String
+    def given_name: () -> String?
+    def working_day: () -> WorkingDay
+    def oven: () -> OvenSetting
+    def calendar: () -> ChosenCalendar
+    def rename: (String name) -> void
+    def save_prices: (Prices prices, *Symbol parts) -> void
+    def save_working_day: (WorkingDay day, *Symbol parts) -> void
+    def save_oven: (OvenSetting oven, *Symbol parts) -> void
+    def save_calendar: (ChosenCalendar chosen) -> void
+    def save_calendar_off: () -> void
+    def next_id: () -> String
+  end
+
+  # The repository of whoever works at the bakery.
+  interface _Staff
+    include _Permission
+    def people: () -> People
+    def writer: (String kind, String id, ?String field) -> Person
+    def rename: (String id, String name) -> void
+  end
+
+  # What rings after each change.
+  interface _Bell
+    def watch: () { (Symbol) -> void } -> void
+    def watch_things: () { (Array[thing]?) -> void } -> void
+    def ring: (Symbol what) -> void
+  end
+
+  # All repositories of an open bakery, for whatever goes on from one bakery to the next.
+  interface _Records
+    def equal?: (untyped other) -> bool
+    def nil?: () -> bool
+    def shelves: () -> _Shelves
+    def orders: () -> _Orders
+    def payments: () -> _Payments
+    def customers: () -> _Customers
+    def flavors: () -> _FlavorBook
+    def ingredients: () -> _Ingredients
+    def deliveries: () -> _Deliveries
+    def showpieces: () -> _Showpieces
+    def settings: () -> _Settings
+    def staff: () -> _Staff
+    def photos: () -> _Photos
+    def clock: () -> _Clock
+    def bell: () -> _Bell
+    def acts: (?_History? history) -> _Acts
+    def when_not_kept: () { (NotKept) -> void } -> void
+  end
+
+  class Clock
+    @time: untyped
+    def initialize: (?untyped time) -> void
+    def now: () -> Time
+    def today: () -> Date
+  end
+
+  class WorkingDay < Data
+    TIERS: Integer
+    attr_reader tiers: Integer
+    attr_reader hours: Hash[String, untyped]
+    def self.new: (?tiers: Integer, ?hours: Hash[String, untyped], **untyped) -> instance
+    def initialize: (?tiers: Integer, ?hours: Hash[String, untyped]) -> void
+    def with: (**untyped parts) -> instance
+    def with_hours: (String kind, untyped number) -> WorkingDay
+    def days_ahead: () -> Integer
+  end
+
+  class Diary
+    @schedule: Schedule
+    @working_day: WorkingDay
+    def initialize: (Schedule schedule, WorkingDay working_day) -> void
+    def days: () -> Array[Day]
+    def day: (Date date) -> Day
+    def day_with: (Order order) -> Day
+    def first_with_room: (Date date) -> Day
+  end
+
+  class OvenSetting < Data
+    ROOM: Integer
+    KINDS: Hash[String, Array[Integer]]
+    PHASES: Array[Phase]
+    attr_reader room: Integer
+    attr_reader phases: Array[Phase]
+    def self.new: (?room: Integer, ?phases: Array[Phase], **untyped) -> instance
+    def initialize: (?room: Integer, ?phases: Array[Phase]) -> void
+    def with: (**untyped parts) -> instance
+    def amount: (String kind) -> Integer?
+    def offers: (String kind) -> Array[Integer?]
+    def with_amount: (String kind, untyped amount) -> OvenSetting
+  end
+
+  class ChosenCalendar < Data
+    NONE: Array[String]
+    attr_reader on: bool?
+    attr_reader id: String?
+    attr_reader replaced: Array[String]
+    attr_reader made: bool
+    def self.new: (?on: bool?, ?id: String?, ?replaced: Array[String], ?made: bool) -> instance
+    def initialize: (?on: bool?, ?id: String?, ?replaced: Array[String], ?made: bool) -> void
+    def with: (**untyped parts) -> instance
+    def moved: (String id, made: bool) -> ChosenCalendar
+    def turned_off: () -> ChosenCalendar
+  end
+
+  # Storage
+
+  class Records
+    @book: _Book
+    @work: UnitOfWork
+    @when_not_kept: (^(NotKept) -> void)?
+    attr_reader clock: Clock
+    attr_reader bell: Bell
+    attr_reader photos: _Photos
+    attr_reader orders: Orders
+    attr_reader payments: Payments
+    attr_reader customers: Customers
+    attr_reader flavors: Flavors
+    attr_reader ingredients: Ingredients
+    attr_reader deliveries: Deliveries
+    attr_reader showpieces: Showpieces
+    attr_reader shelves: Shelves
+    attr_reader settings: Settings
+    attr_reader staff: Staff
+    def initialize: (_Book book, photos: _Photos, ?clock: untyped) -> void
+    def acts: (?_History? history) -> Acts
+    def when_not_kept: () { (NotKept) -> void } -> void
+    def write: (String act, things things) -> untyped
+    def keep: (String act, Array[thing] things) -> untyped
+    def put_back: (String act, untyped undo) -> untyped
+    def changes: () -> Enumerable[Change]
+    def receive: (Enumerable[Change] changes) -> void
+    def read_again: () -> void
+    def tell: (Array[thing] things) { () -> untyped } -> untyped
+    private def allowed: () -> bool
+    private def renew: () -> void
+    private def read_all: () -> void
+    private def read: (Array[thing] things) -> [Array[String], bool]
+  end
+
+  class Bell
+    @heard: Array[^(Symbol) -> void]
+    @heard_things: Array[^(Array[thing]?) -> void]
+    attr_reader version: Integer
+    def initialize: () -> void
+    def watch: () { (Symbol) -> void } -> void
+    def watch_things: () { (Array[thing]?) -> void } -> void
+    def count: () -> void
+    def ring: (Symbol what) -> void
+    def ring_things: (Array[thing]? things) -> void
+  end
+
+  class Acts
+    @work: UnitOfWork
+    @history: _History?
+    def initialize: (UnitOfWork work, ?_History? history) -> void
+    def act: (String name) { () -> void } -> void
+    private def remember: (String name, untyped undo) -> void
+  end
+
+  class UnitOfWork
+    interface _Writes
+      def write: (String act, things things) -> untyped
+      def put_back: (String act, untyped undo) -> untyped
+      def keep: (String act, Array[thing] things) -> untyped
+    end
+
+    @records: _Writes
+    @saved: Hash[thing, untyped]?
+    def initialize: (_Writes records) -> void
+    def act: (String name) { () -> void } -> untyped
+    def put_back: (String name, untyped undo) -> untyped
+    def save: (String kind, String id, untyped written) -> void
+    def keep: (String act, Array[thing] things) -> untyped
+    def next_id: () -> String
+  end
+
+  # What a repository has that includes this.
+  module OfAKind : _OfAKind
+    interface _OfAKind
+      def kind: () -> String
+    end
+
+    @book: _Book
+    @work: UnitOfWork
+    def next_id: () -> String
+    def ids: () -> Array[String]
+    def samples: () -> Array[String]
+    def sample?: (String id) -> bool
+    def heard_of?: (String id) -> bool
+    def remove: (String id) -> void
+  end
+
+  class Orders
+    include OfAKind
+    @bell: Bell
+    @clock: Clock
+    @customers: Customers
+    @flavors: Flavors
+    @payments: Payments
+    @orders: Hash[String, Order]
+    @schedule: Schedule?
+    @changed: Array[String]
+    @day: Date
+    @labels: OrderLabels
+    @unsettled: Set[String]
+    @unfinished: Set[String]
+    @canceled: Set[String]
+    attr_reader taken: Taken
+    def initialize: (_Book book, UnitOfWork work, Bell bell, clock: Clock, customers: Customers, flavors: Flavors, payments: Payments) -> void
+    def find: (String id) -> Order?
+    def there?: (String id) -> bool
+    def next_number: () -> Integer
+    def all: () -> Array[Order]
+    def schedule: () -> Schedule
+    def how_many: () -> Integer
+    def empty?: () -> bool
+    def canceled: () -> Array[Order]
+    def unsettled: () -> Array[Order]
+    def unfinished: () -> Array[Order]
+    def of_customers: (Array[String] customers) -> Array[String]
+    def entered_for: () -> Array[String]
+    def in_oven?: (String id) -> bool
+    def disagreements: (Order order) -> Hash[String, Array[[value, String?]]]
+    def used_by_sample: (String ingredient) -> untyped
+    def shapes: () -> Array[String]
+    def version: () -> Integer
+    def changed_last: () -> String?
+    def add: (Order order) -> void
+    def save: (Order order, *Symbol parts) -> void
+    def self.whole: (Order order) -> Hash[Symbol, untyped]
+    def look_at_the_clock: () -> void
+    def read_all: () -> void
+    def read: (Array[String] orders, payments: Array[String], customers: Array[String]) -> Array[String]
+    def take_other_recipes: () -> void
+    def kind: () -> String
+    private def among: (Set[String] ids) -> Array[Order]
+    private def read_one: (String id) -> void
+    private def take_in: (String id, Integer number, Time now) -> Order
+    private def sort_out: (Order order) -> void
+    private def by_recipes_now: (Order order) -> Order
+    private def bake_anew: (Order order) -> Order
+  end
+
+  class OrderLabels
+    @book: _Book
+    @ids: Hash[Integer, Array[String]]
+    def initialize: (_Book book, Hash[String, Integer] numbers) -> void
+    def of: (String id, Integer number) -> String
+    def namesakes: (String id) -> Array[String]
+    private def in_turn: (Array[String] ids) -> Array[String]
+  end
+
+  class Taken
+    @shapes: Hash[String, Integer]
+    attr_reader used: Hash[String, untyped]
+    attr_reader promised: Hash[String, untyped]
+    def initialize: () -> void
+    def shapes: () -> Array[String]
+    def add: (Order order) -> void
+    def take_out: (Order order) -> void
+    private def count: (Order order, Integer times) -> void
+  end
+
+  class Payments
+    include OfAKind
+    @received: Tally
+    def initialize: (_Book book, UnitOfWork work) -> void
+    def of: (String order) -> Array[Payment]
+    def received: (String order) -> Integer
+    def orders: (Array[String] ids) -> Array[String]
+    def save: (Payment payment) -> void
+    def read_all: () -> void
+    def read: (Array[String] ids) -> void
+    def kind: () -> String
+  end
+
+  class Customers
+    include OfAKind
+    @bell: Bell
+    @by_name: Array[Customer]?
+    attr_reader by_id: Hash[String, Customer]
+    def initialize: (_Book book, UnitOfWork work, Bell bell) -> void
+    def all: () -> Array[Customer]
+    def find: (String id) -> Customer?
+    def known: (String id) -> Customer
+    def named?: (String id) -> bool
+    def forgotten?: (String id) -> bool
+    def called: (String name) -> Array[Customer]
+    def version: () -> Integer
+    def save: (Customer customer) -> void
+    def keep: (String act, Array[String] ids) -> void
+    def read_all: () -> void
+    def read: (Array[String] ids) -> void
+    def kind: () -> String
+  end
+
+  class Flavors
+    include OfAKind
+    @recipes: Hash[String, Flavor]
+    def initialize: (_Book book, UnitOfWork work) -> void
+    def all: () -> Array[Flavor]
+    def find: (String id) -> Flavor?
+    def known: (String id) -> Flavor
+    def save: (Flavor flavor) -> void
+    def renew: () -> void
+    def read: (Array[String] flavors, Array[String] ingredients) -> bool
+    def kind: () -> String
+  end
+
+  class Ingredients
+    include OfAKind
+    @deliveries: Deliveries
+    @all: Array[Ingredient]?
+    def initialize: (_Book book, UnitOfWork work, Deliveries deliveries) -> void
+    def all: () -> Array[Ingredient]
+    def find: (String id) -> Ingredient?
+    def counted: () -> Array[String]
+    def save: (Ingredient ingredient) -> void
+    def save_count: (Ingredient ingredient) -> void
+    def renew: () -> void
+    def kind: () -> String
+    private def read: (String id) -> Ingredient
+  end
+
+  class Deliveries
+    include OfAKind
+    @delivered: Tally
+    def initialize: (_Book book, UnitOfWork work) -> void
+    def stock: (String ingredient) -> untyped
+    def stocked: () -> Array[String]
+    def of_sample: (String ingredient) -> untyped
+    def save: (Delivery delivery) -> void
+    def read_all: () -> void
+    def read: (Array[String] ids) -> void
+    def kind: () -> String
+  end
+
+  class Showpieces
+    include OfAKind
+    @flavors: Flavors
+    def initialize: (_Book book, UnitOfWork work, Flavors flavors) -> void
+    def all: () -> Array[Idea]
+    def find: (String id) -> Idea?
+    def save: (Idea idea) -> void
+    def kind: () -> String
+  end
+
+  class Shelves
+    @ingredients: Ingredients
+    @deliveries: Deliveries
+    @orders: Orders
+    @pantry: Pantry?
+    def initialize: (Ingredients ingredients, Deliveries deliveries, Orders orders) -> void
+    def pantry: () -> Pantry
+    def of_sample: (String ingredient) -> untyped
+    def renew: () -> void
+  end
+
+  class Settings
+    PLACE: thing
+    @book: _Book
+    @work: UnitOfWork
+    def initialize: (_Book book, UnitOfWork work) -> void
+    def given_name: () -> String?
+    def name: () -> String
+    def prices: () -> Prices
+    def working_day: () -> WorkingDay
+    def oven: () -> OvenSetting
+    def calendar: () -> ChosenCalendar
+    def rename: (String name) -> void
+    def save_prices: (Prices prices, *Symbol parts) -> void
+    def save_working_day: (WorkingDay day, *Symbol parts) -> void
+    def save_oven: (OvenSetting oven, *Symbol parts) -> void
+    def save_calendar: (ChosenCalendar chosen) -> void
+    def save_calendar_off: () -> void
+    def next_id: () -> String
+    private def save: (Hash[Symbol, untyped] parts) -> void
+  end
+
+  class Staff
+    @book: _Book
+    @work: UnitOfWork
+    @people: People?
+    def initialize: (_Book book, UnitOfWork work) -> void
+    def people: () -> People
+    def writer: (String kind, String id, ?String field) -> Person
+    def may_change?: () -> bool
+    def rename: (String id, String name) -> void
+    def renew: () -> void
+  end
+
+  class ShowAll
+    @records: Records
+    def initialize: (Records records) -> void
+    def call: (?Array[thing]? things) -> void
+    private def those: (Array[thing]? things, String kind, untyped repository) -> Array[untyped]
+    private def show_the_bakery: () -> void
+    private def show_the_pantry: () -> void
+    private def as_texts: (*Array[untyped] lists) -> void
+    private def show_order: (Cake cake, ?customer: Customer) -> void
+    private def ask: (Order order) -> void
+  end
+end

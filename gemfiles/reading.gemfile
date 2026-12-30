@@ -1,0 +1,16 @@
+# frozen_string_literal: true
+
+#--
+# SPDX-FileCopyrightText: 2026 setdef <kerrick@setdef.com>
+# SPDX-License-Identifier: MIT-0
+#++
+
+source "https://rubygems.org"
+
+# For test/boundaries_test.rb and for making the help alone. The app needs none of them, and the
+# other tests run with those of the Gemfile, whose prism is later than the one that archunit takes.
+gem "archunit", "1.2.0"
+# Reads the help's Markdown as GitHub does, whose own parser it has. RDoc, which comes with Ruby,
+# reads Markdown into marks of its own, in which a link or a bold word is only text again.
+gem "markly", "0.19.0"
+gem "minitest", "5.27.0"

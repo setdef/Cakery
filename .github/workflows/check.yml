@@ -1,0 +1,145 @@
+# SPDX-FileCopyrightText: 2026 setdef <kerrick@setdef.com>
+# SPDX-License-Identifier: MIT-0
+
+name: Check
+
+on:
+  push:
+    branches: [trunk, "release/**"]
+    # A person releases 1.0.0 by pushing its tag. Cutter tags every other version itself.
+    tags: [v1.0.0]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run goes and one waits for each branch. A newer push replaces the one that waits, so that
+# one run checks every commit pushed meanwhile. A rerun and a run started by hand each get a group
+# of their own, so that no push replaces them while they wait.
+concurrency:
+  group: check-${{ github.ref }}${{ (github.event_name == 'workflow_dispatch' || github.run_attempt != '1') && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}
+  cancel-in-progress: false
+
+jobs:
+  # When CHANGELOG.md lists something new, Cutter pushes a commit with the next version and a dated
+  # heading. Every other job works on that commit, and the last one tags it.
+  prepare:
+    uses: setdef/Cutter/.github/workflows/prepare.yml@ec38976c760b32d377d7d2c183455b301c24d24a # v3.1.0
+    permissions:
+      contents: write
+      actions: read
+      issues: write
+
+  # Everything that needs no Mac, and whether the run needs one. The Mac waits for this job, so
+  # that a fault that shows here takes no minute of a Mac.
+  linux:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      mac: ${{ steps.plan.outputs.mac }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.prepare.outputs.commit }}
+          # The plan compares this commit with an earlier one.
+          fetch-depth: 0
+          persist-credentials: false
+      # A push needs no Mac when all that changed since the newest green run is what no check on a
+      # Mac reads. The commit before says too little to compare with, since a push can replace its
+      # run, and a red run proves nothing. A run that releases, or that no push started, does it all.
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSIONS: ${{ needs.prepare.outputs.versions }}
+        run: |
+          mac=true
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$VERSIONS" = '{}' ]; then
+            base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/runs?branch=$GITHUB_REF_NAME&status=success&per_page=50" \
+              --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")][0].head_sha // empty') || base=
+            if [ -n "$base" ] && git merge-base --is-ancestor "$base" HEAD && changed=$(git diff --name-only --no-renames "$base" HEAD); then
+              echo "Changed since $base:"
+              echo "$changed"
+              grep -qvE '^(docs|help)/|\.md$' <<< "$changed" || mac=false
+            fi
+          fi
+          echo "mac=$mac" | tee -a "$GITHUB_OUTPUT"
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+      # Without Step, which can't be compiled here.
+      - run: |
+          BUNDLE_GEMFILE=gemfiles/core.gemfile bundle install
+          BUNDLE_GEMFILE=gemfiles/reading.gemfile bundle install
+      - run: rake core reading
+
+  # The one job on a Mac: what needs Step, and in a run that releases, the signed Mac app. With
+  # nothing to do there it runs on Linux and skips its steps, since Cutter releases nothing after a
+  # job that was skipped.
+  mac:
+    needs: [prepare, linux]
+    # macOS 27 on Apple silicon, with a window server. GitHub names this runner for its Xcode.
+    runs-on: ${{ needs.linux.outputs.mac == 'true' && 'xcode-27' || 'ubuntu-24.04' }}
+    timeout-minutes: 90
+    # Its secrets are for the branches that release alone, and no other run names it.
+    environment:
+      name: ${{ github.event_name != 'pull_request' && needs.prepare.outputs.versions != '{}' && 'signing' || '' }}
+      deployment: false
+    env:
+      NEEDED: ${{ needs.linux.outputs.mac }}
+      RELEASES: ${{ github.event_name != 'pull_request' && needs.prepare.outputs.versions != '{}' }}
+    steps:
+      # First, so that a run that can't sign takes no more of the Mac.
+      - if: env.RELEASES == 'true'
+        env:
+          HAS_ALL: ${{ secrets.MAC_CERTIFICATE != '' && secrets.MAC_CERTIFICATE_PASSWORD != '' && secrets.MAC_PROFILE != '' && secrets.NOTARY_ACCOUNT != '' && secrets.NOTARY_PASSWORD != '' && secrets.NOTARY_TEAM != '' }}
+        run: |
+          if [ "$HAS_ALL" != true ]; then
+            echo "::error::The environment signing lacks a secret that signing needs. An admin runs packaging/set-up-signing."
+            exit 1
+          fi
+      - if: env.NEEDED == 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.prepare.outputs.commit }}
+          persist-credentials: false
+      - if: env.NEEDED == 'true'
+        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+      - if: env.NEEDED == 'true'
+        run: bin/setup
+        timeout-minutes: 10
+      - if: env.NEEDED == 'true'
+        run: bundle exec rake step types
+        timeout-minutes: 50
+      # Last, so that no test runs beside the key. The keychain is this step's own, and goes with it.
+      - if: env.RELEASES == 'true'
+        env:
+          CERTIFICATE: ${{ secrets.MAC_CERTIFICATE }}
+          CERTIFICATE_PASSWORD: ${{ secrets.MAC_CERTIFICATE_PASSWORD }}
+          PROFILE: ${{ secrets.MAC_PROFILE }}
+          NOTARY_ACCOUNT: ${{ secrets.NOTARY_ACCOUNT }}
+          NOTARY_PASSWORD: ${{ secrets.NOTARY_PASSWORD }}
+          NOTARY_TEAM: ${{ secrets.NOTARY_TEAM }}
+        run: packaging/sign-release
+        timeout-minutes: 25
+      - if: env.RELEASES == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: |
+            dist/Cakery-arm64-darwin.dmg
+            dist/Cakery-arm64-darwin.tar.gz
+          if-no-files-found: error
+
+  release:
+    needs: [prepare, linux, mac]
+    if: ${{ !cancelled() }}
+    uses: setdef/Cutter/.github/workflows/release.yml@ec38976c760b32d377d7d2c183455b301c24d24a # v3.1.0
+    permissions:
+      contents: write
+      actions: write
+      issues: write
+    with:
+      artifact: release

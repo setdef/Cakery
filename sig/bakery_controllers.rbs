@@ -1,0 +1,435 @@
+# What the screens ask, and hand what somebody did. test/crossing_test.rb holds this to the same rules as the view
+# models: a public method takes plain values, and gives these, view models, or other controllers.
+
+module Bakery
+  module Controllers
+    # Some names that somebody chooses, with what there is to see of them.
+    type names_at_hand = [Names, ViewModels::Names]
+    # What there is around the bakery, each with what there is to see of it.
+    type help_at_hand = [Help, ViewModels::Help]
+    type sharing_at_hand = [Sharing, ViewModels::Sharing]
+    type people_at_hand = [People, ViewModels::People]
+    type reminders_at_hand = [Reminders, ViewModels::Reminders]
+    type calendar_at_hand = [PickupCalendar, ViewModels::PickupCalendar]
+    type copy_at_hand = [CopyOnItsWay, ViewModels::Copy]
+    # What somebody fills in for a copy with a password, and what then locks one at a path.
+    type password_at_hand = [NewPassword, ViewModels::NewPassword, ^(String path) -> copy_at_hand]
+    # What is filled in of an order by itself.
+    type order_parts = { flavors: names_at_hand, allergies: names_at_hand, regulars: [Looking, ViewModels::Regulars], fitting: [Looking, ViewModels::Fitting],
+                         contact: [ContactChoice, ViewModels::ContactQuestion], photo: [Looking, ViewModels::Photo], order: [Settling, ViewModels::Order], page: [Looking, ViewModels::OrderPage] }
+
+    class Pantry
+      @see: _SeesPantry
+      def initialize: (_SeesPantry see) -> void
+      def look: (?String? selected) -> void
+    end
+
+    class Shelf
+      @see: _SeesShelf
+      def initialize: (_SeesShelf see) -> void
+      def look: (String id) -> void
+    end
+
+    class ShelfEntry
+      @entry: _FillsInShelf
+      @numbers: Numbers
+      def initialize: (_FillsInShelf entry) -> void
+      def look: () -> void
+      def choose: (Integer place) -> void
+      def type: (Integer place, String text) -> void
+      def write_down: () -> void
+    end
+
+    class Oven
+      @see: _LooksAgain
+      @run: _RunsOven
+      @set: _SetsOven
+      def initialize: (_LooksAgain see, _RunsOven run, _SetsOven set) -> void
+      def look: () -> void
+      def put_in: (String id) -> void
+      def put_next_in: () -> void
+      def type: (Integer place, String text) -> void
+      def choose: (Integer place, Integer offer) -> void
+    end
+
+    class Plan
+      @see: _SeesPlan
+      @plan: _PlansDay
+      def initialize: (_SeesPlan see, _PlansDay plan) -> void
+      def look: (?Array[Date] days) -> void
+      def choose: (Date date) -> void
+      def move: (String id, ?Date date) -> void
+    end
+
+    class Looking
+      @see: _LooksAgain
+      def initialize: (_LooksAgain see) -> void
+      def look: () -> void
+    end
+
+    class Settling
+      @see: _LooksAgain
+      @change: _ChangesOrder
+      @settle: _SettlesOrder
+      def initialize: (_LooksAgain see, _ChangesOrder change, _SettlesOrder settle) -> void
+      def look: () -> void
+      def settle: (Numeric dollars, bool back) -> void
+      def mark_as_paid: (bool paid) -> void
+      private def cents: (untyped dollars) -> Integer
+    end
+
+    class Order < Settling
+      @edit: _EditsOrder
+      @oven: _AnswersForCake
+      def initialize: (_LooksAgain see, _EditsOrder edit, _SettlesOrder settle, _AnswersForCake oven) -> void
+      def cancel: (?Numeric? dollars) -> void
+      def reinstate: () -> void
+      def answer: (String said) -> void
+    end
+
+    class MovingOn
+      @move: _MovesOrderOn
+      def initialize: (_MovesOrderOn move) -> void
+      def advance: () -> void
+      def answer: (Symbol said) -> void
+    end
+
+    class CakeForm
+      @see: _SeesCakeForm
+      @fill: _FillsInCake
+      def initialize: (_SeesCakeForm see, _FillsInCake fill) -> void
+      def look: () -> void
+      def look_saying: (String message) -> void
+      def check_sizes: (String text) -> void
+      def tiers: (Integer number) -> void
+      def step_tiers: (Integer number) -> void
+      def sizes: (String text) -> void
+      def shape: (String text) -> void
+      def add_flavor: (String id) -> void
+      def icing: (Array[Float] amounts) -> void
+      def message: (String text) -> void
+      def font: (String name) -> void
+      def piping: (Integer level) -> void
+      def look_at_letters: (Integer from, Integer size) -> void
+      def color_letters: (Integer from, Integer size, Array[Float]? amounts) -> void
+      def size_letters: (Integer from, Integer size, Numeric times) -> void
+      def style_letters: (Integer from, Integer size, String name, bool on) -> void
+      private def place: (Integer units) -> Integer
+      private def length: (Integer from, Integer size) -> Integer
+    end
+
+    class ContactChoice
+      @choose: _ChoosesContact
+      def initialize: (_ChoosesContact choose) -> void
+      def take: (String name, Array[[String, String]] numbers) -> void
+      def answer: (Integer place) -> void
+    end
+
+    class OrderForm < CakeForm
+      @fill_order: _FillsInOrder
+      def initialize: (_SeesCakeForm see, _FillsInOrder fill) -> void
+      def name: (String name) -> void
+      def phone: (String phone) -> void
+      def enter_name: (String text) -> void
+      def choose_customer: (String id) -> void
+      def allergy_free: (bool free) -> void
+      def pickup: (Time time) -> void
+      def notes: (String notes) -> void
+      def rush: (bool rush) -> void
+      def paid: (bool paid) -> void
+      def discount: (String text) -> void
+      def fee: (String text) -> void
+      def bring_photo: (_PhotoSource source) -> void
+      def stop_photo: () -> void
+      def remove_photo: () -> void
+      private def cents_in: (String text) -> Integer?
+    end
+
+    class Draft < OrderForm
+      @write: _WritesDown
+      def initialize: (_SeesCakeForm see, _FillsInOrder fill, _WritesDown write) -> void
+      def write_down: () -> void
+      def watch: () { () -> void } -> void
+    end
+
+    class ShowpieceForm < CakeForm
+      @draft: _NamesShowpiece
+      @write: _WritesDown
+      def initialize: (_SeesCakeForm see, _FillsInCake fill, _NamesShowpiece draft, _WritesDown write) -> void
+      def name: (String name) -> void
+      def write_down: () -> void
+    end
+
+    # A rule to look for orders by, as a screen says it.
+    type rule = Hash[Symbol, String | Numeric | bool | Array[rule]]
+
+    class OrderBook
+      @see: _SeesOrders
+      def initialize: (_SeesOrders see) -> void
+      def look: () -> void
+      def look_in: (String part) -> void
+      def look_for: (String text) -> void
+      def look_by: (rule? rule) -> void
+      def sort_by: (String name, ?descending: bool) -> void
+      private def made: (untyped rule) -> Input::OrderRule
+    end
+
+    class OrderSearch
+      @see: _SearchesOrders
+      def initialize: (_SearchesOrders see) -> void
+      def look: () -> void
+      def look_for: (String part, String text, Array[String] flavors) -> void
+    end
+
+    class NextPickups
+      @see: _SeesNextPickups
+      def initialize: (_SeesNextPickups see) -> void
+      def look: (Integer most) -> void
+    end
+
+    class Names
+      @names: _ChoosesNames
+      def initialize: (_ChoosesNames names) -> void
+      def look: (?Array[String] standing, ?String? typed) -> void
+      def choose: (Array[String] names) -> void
+      def toggle: (String name, ?Array[String]? among) -> void
+      def add: (String text) -> void
+    end
+
+    class IngredientForm
+      @write: _WritesIngredient
+      def initialize: (_WritesIngredient write) -> void
+      def look: () -> void
+      def name: (String name) -> void
+      def unit: (String unit) -> void
+      def place: (String place) -> void
+      def harmless: (bool harmless) -> void
+      def room: (String text) -> void
+      def packages: (Array[Hash[Symbol, String]] lines) -> void
+      def put_package: (Hash[Symbol, String] line, ?Integer? place) -> void
+      def remove_package: (Integer place) -> void
+      def write_down: () -> void
+      def drop: () -> void
+      private def held: (?one: String, ?several: String, ?holds: String) -> Input::Held
+    end
+
+    class RecipeForm
+      @write: _WritesRecipe
+      def initialize: (_WritesRecipe write) -> void
+      def look: () -> void
+      def name: (String name) -> void
+      def steps: (String text) -> void
+      def inches: (String text) -> void
+      def lines: (Array[Hash[Symbol, String]] lines) -> void
+      def take: (String name, String text) -> void
+      def add: (Hash[Symbol, String] line) -> void
+      def write_down: () -> void
+      private def taken: (?name: String, ?amount: String, ?unit: String) -> Input::Taken
+      private def unit_for: (String name, String amount, String unit) -> String
+    end
+
+    class CustomerForm
+      @right: _PutsCustomerRight
+      def initialize: (_PutsCustomerRight right) -> void
+      def look: () -> void
+      def name: (String name) -> void
+      def phone: (String phone) -> void
+      def write_down: () -> void
+    end
+
+    class Recipes
+      @see: _SeesSelected
+      @stop: _StopsBaking
+      def initialize: (_SeesSelected see, _StopsBaking stop) -> void
+      def look: (?String? selected) -> void
+      def drop: (String id) -> void
+    end
+
+    class Customers
+      @see: _SeesCustomers
+      def initialize: (_SeesCustomers see) -> void
+      def look: (?String typed, ?String? selected) -> void
+    end
+
+    class Customer
+      @see: _SeesCustomer
+      def initialize: (_SeesCustomer see) -> void
+      def look: (String id) -> void
+    end
+
+    class Showpieces
+      @see: _SeesSelected
+      @stop: _DropsShowpieces
+      def initialize: (_SeesSelected see, _DropsShowpieces stop) -> void
+      def look: (?String? selected) -> void
+      def drop: (String id) -> void
+    end
+
+    class Dates
+      @see: _SeesDates
+      def initialize: (_SeesDates see) -> void
+      def look: (?Array[String | Integer] path) -> void
+    end
+
+    class AtWork
+      @see: _SeesAtWork
+      @clock: _LooksAgain
+      @beginning: _BeginsBakery
+      def initialize: (_SeesAtWork see, _LooksAgain clock, _BeginsBakery beginning) -> void
+      def look: () -> void
+      def look_for_draft: (?like: String?, ?showpiece: String?, ?customer: String?, ?pickup: Time?) -> void
+      def look_at_the_clock: () -> void
+      def put_back_beginnings: () -> void
+    end
+
+    class Forgetting
+      @see: _SeesForgetting
+      @forget: _ForgetsCustomer
+      def initialize: (_SeesForgetting see, _ForgetsCustomer forget) -> void
+      def look: (String customer) -> void
+      def look_at_order: (String order) -> void
+      def forget: (String customer) -> void
+    end
+
+    class Settings
+      @see: _LooksAgain
+      @set_up: _SetsUpShop
+      @sample: _DeletesSample
+      def initialize: (_LooksAgain see, _SetsUpShop set_up, _DeletesSample sample) -> void
+      def look: () -> void
+      def name: (String name) -> void
+      def number: (Symbol name, (Integer | Float)? number) -> void
+      def delete_sample: () -> void
+    end
+
+    class Reminders
+      @see: _SeesReminders
+      @staff: _RemindsStaff
+      @links: _ReadsLinks
+      def initialize: (_SeesReminders see, _RemindsStaff staff, _ReadsLinks links) -> void
+      def look: () -> void
+      def look_at_due: () -> void
+      def miss: (bool several) -> void
+      def cakes: (bool wanted) -> void
+      def pickups: (bool wanted) -> void
+      def ahead: ((Integer | Float)? hours) -> void
+      def say: (String id, String answer) -> void
+      def put_away: (String id) -> void
+      def follow: (String link) -> void
+      def come_back: () -> void
+      def settle: () ?{ () -> void } -> void
+      def when_changed: () { () -> void } -> void
+      def when_told: () { () -> void } -> void
+      def when_opened: () ?{ (String) -> void } -> void
+      def when_missing: () { () -> void } -> void
+      def when_answered: () { () -> void } -> void
+    end
+
+    class PickupCalendar
+      @see: _LooksAgain
+      @pickups: _KeepsPickups
+      def initialize: (_LooksAgain see, _KeepsPickups pickups) -> void
+      def look: () -> void
+      def allow: () -> void
+      def turn_on: () { () -> void } -> void
+      def turn_off: () -> void
+      def choose: (String id) -> void
+      def make: () -> void
+      def come_back: () -> void
+      def when_changed: () { () -> void } -> void
+    end
+
+    class SystemSearch
+      @see: _SeesSearch
+      @search: _KeepsSearch
+      def initialize: (_SeesSearch see, _KeepsSearch search) -> void
+      def look: () -> void
+      def on: (bool wanted) -> void
+      def choose: (String identifier) -> void
+      def look_for: (String words) -> void
+      def go_on: (_Activity activity) -> void
+      def miss: (bool several) -> void
+      def settle: () ?{ () -> void } -> void
+      def when_chosen: () { (String kind, String id) -> void } -> void
+      def when_missing: () { () -> void } -> void
+      def when_help_chosen: () ?{ (String path) -> void } -> void
+      def when_searched: () { (String words) -> void } -> void
+    end
+
+    class Help
+      @see: _SeesHelp
+      def initialize: (_SeesHelp see) -> void
+      def look: () -> void
+      def look_at: (?Symbol? topic) -> void
+      def open: (String path) -> void
+      def find: (String path) -> void
+      def look_up: (String words) -> void
+    end
+
+    class Sharing
+      @see: _SeesSharing
+      @share: _SharesBakery
+      def initialize: (_SeesSharing see, _SharesBakery share) -> void
+      def look: () -> void
+      def look_now: () { () -> void } -> void
+      def give_up: () -> void
+      def look_again: (?at_once: bool) ?{ () -> void } -> void
+      def start: () { () -> void } -> void
+      def stop_looking: () -> void
+      def stop: () -> void
+      def seen: () -> void
+      def go_ahead: () -> void
+      def watch: () { () -> void } -> void
+    end
+
+    class People
+      @see: _SeesPeople
+      @together: _WorksTogether
+      def initialize: (_SeesPeople see, _WorksTogether together) -> void
+      def look: () -> void
+      def not_invited: (Symbol? why) -> void
+      def name: (String name) -> void
+    end
+
+    class Opening
+      @see: _SeesOpening
+      @bakery: _GoesToBakery
+      def initialize: (_SeesOpening see, _GoesToBakery bakery) -> void
+      def look: () -> void
+      def open: () -> void
+      def answer: (Symbol choice) -> void
+      def begin_with: (Symbol choice) -> void
+      def fault: (StandardError error) -> void
+      def welcome: (String text) -> void
+      def prepare: () -> void
+      def hear: () -> void
+      def accept: (_Invitation invitation) { () -> void } -> void
+      def about_to_leave: () -> void
+      def leave: () { () -> void } -> void
+      def name_copies: (Date date) -> void
+      def when_not_kept: () { () -> void } -> void
+      def go_to: (String? id) -> void
+      def when_ended: () { () -> void } -> void
+      def ask_password: (String path) -> void
+      def about_to_bring_back: (String path) -> void
+    end
+
+    class CopyOnItsWay
+      @wait: _WaitsForCopy
+      def initialize: (_WaitsForCopy wait) -> void
+      def look: () -> void
+      def begin: () -> void
+      def go_on: () -> void
+      def stop: () -> void
+    end
+
+    class NewPassword
+      @lock: _LocksCopy
+      def initialize: (_LocksCopy lock) -> void
+      def look: () -> void
+      def first: (String password) -> void
+      def again: (String password) -> void
+      def let_go: () -> void
+    end
+  end
+end

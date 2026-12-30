@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module type="RUBY_MODULE" version="4">
+  <component name="ModuleRunConfigurationManager">
+    <shared />
+  </component>
+  <component name="NewModuleRootManager">
+    <content url="file://$MODULE_DIR$">
+      <sourceFolder url="file://$MODULE_DIR$/features" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/spec" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/test" isTestSource="true" />
+      <excludeFolder url="file://$MODULE_DIR$/tmp/iphone/vendor/cache" />
+    </content>
+    <orderEntry type="jdk" jdkName="mise: 4.1-dev" jdkType="RUBY_SDK" />
+    <orderEntry type="sourceFolder" forTests="false" />
+    <orderEntry type="library" scope="PROVIDED" name="ast (v2.4.3, mise: 4.1-dev) [gem]" level="project" />
+    <orderEntry type="library" scope="PROVIDED" name="concurrent-ruby (v1.3.8, mise: 4.1-dev) [gem]" level="project" />
+    <orderEntry type="library" scope="PROVIDED" name="ffi (v1.17.4, mise: 4.1-dev) [gem]" level="project" />
+    <orderEntry type="library" scope="PROVIDED" name="fileutils (v1.8.2, mise: 4.1-dev) [gem]" level="project" />
+    <orderEntry type="library" scope="PROVIDED" name="language_server-protocol (v3.17.0.6, mise: 4.1-dev) [gem]" level="project" />
+    <orderEntry type="library" scope="PROVIDED" name="listen (v3.10.1, mise: 4.1-dev) [gem]" level="project" />
+    <orderEntry type="library" scope="PROVIDED" name="logger (v1.7.0, mise: 4.1-dev) [gem]" level="project" />
+    <orderEntry type="library" scope="PROVIDED" name="minitest (v5.27.0, mise: 4.1-dev) [gem]" level="project" />
+    <orderEntry type="library" scope="PROVIDED" name="parser (v3.3.14.0, mise: 4.1-dev) [gem]" level="project" />
+    <orderEntry type="library" scope="PROVIDED" name="prism (v2.3.0, mise: 4.1-dev) [gem]" level="project" />
+    <orderEntry type="library" scope="PROVIDED" name="racc (v1.8.1, mise: 4.1-dev) [gem]" level="project" />
+    <orderEntry type="library" scope="PROVIDED" name="rainbow (v3.1.1, mise: 4.1-dev) [gem]" level="project" />
+    <orderEntry type="library" scope="PROVIDED" name="rake (v13.4.2, mise: 4.1-dev) [gem]" level="project" />
+    <orderEntry type="library" scope="PROVIDED" name="rb-fsevent (v0.11.2, mise: 4.1-dev) [gem]" level="project" />
+    <orderEntry type="library" scope="PROVIDED" name="rb-inotify (v0.11.1, mise: 4.1-dev) [gem]" level="project" />
+    <orderEntry type="library" scope="PROVIDED" name="rbs (v4.2.0, mise: 4.1-dev) [gem]" level="project" />
+    <orderEntry type="library" scope="PROVIDED" name="securerandom (v0.4.1, mise: 4.1-dev) [gem]" level="project" />
+    <orderEntry type="library" scope="PROVIDED" name="steep (v2.1.0, mise: 4.1-dev) [gem]" level="project" />
+    <orderEntry type="library" scope="PROVIDED" name="terminal-table (v4.1.0, mise: 4.1-dev) [gem]" level="project" />
+    <orderEntry type="library" scope="PROVIDED" name="tsort (v0.2.0, mise: 4.1-dev) [gem]" level="project" />
+    <orderEntry type="library" scope="PROVIDED" name="unicode-display_width (v3.3.0, mise: 4.1-dev) [gem]" level="project" />
+    <orderEntry type="library" scope="PROVIDED" name="unicode-emoji (v4.3.0, mise: 4.1-dev) [gem]" level="project" />
+    <orderEntry type="library" scope="PROVIDED" name="uri (v1.1.4, mise: 4.1-dev) [gem]" level="project" />
+  </component>
+</module>

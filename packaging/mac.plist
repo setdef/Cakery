@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 setdef <kerrick@setdef.com>
+SPDX-License-Identifier: MIT-0
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSContactsUsageDescription</key>
+	<string>Cakery takes the name and one number of the customer that you choose.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Cakery puts the pickups of your orders into a calendar that you choose.</string>
+	<key>CoreSpotlightContinuation</key>
+	<true/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.setdef.step.example.bakery</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

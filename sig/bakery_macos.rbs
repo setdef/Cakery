@@ -1,0 +1,2153 @@
+# SPDX-FileCopyrightText: 2026 setdef <kerrick@setdef.com>
+# SPDX-License-Identifier: MIT-0
+
+# What the Mac app defines, so that Steep can check it.
+
+# Constants of AppKit's that step-generate leaves out.
+module Step
+  NSAlertFirstButtonReturn: Integer
+  NSControlStateValueOff: Integer
+  NSControlStateValueOn: Integer
+  NSModalResponseOK: Integer
+  NSNotFound: Integer
+  KCGAnyInputEventType: Integer
+  NSVariableStatusItemLength: Float
+  # The signatures don't have the framework UniformTypeIdentifiers.
+  UTTypeImage: untyped
+end
+
+module Bakery
+  module MacOS
+    type points = Float | Integer
+    COLUMNS: Hash[String, Column]
+    ASK: untyped
+    def self.alert: (String title, String text, ?Array[String] buttons) -> Step::NSAlert
+    def self.stop_waiting: () -> void
+    def self.announce: (String words) -> void
+    PIECES: Hash[String, [String, String]]
+    LEFT_OUT: Hash[String, String]
+    def self.run: (?pieces: bool) -> void
+    def self.contacts_explained?: () -> bool
+    def self.take_name: () -> void
+    # Not type-checked, since step-generate writes no signatures for Security.
+    def self.icloud: (?Membership? membership) -> _Cloud?
+    def self.help: (_Memory memory) -> HelpWindow
+    def self.invitations: () -> Invitations?
+    def self.container: () -> String?
+    def self.reminders: () -> RemindStaff
+    def self.pickups: () -> KeepPickups
+    def self.search: () -> KeepSearch
+    def self.read_help: () -> ReadHelp
+
+    module SearchPicture
+      SIDE: Integer
+      def self.png: (ViewModels::Cake cake) -> untyped
+    end
+    self.@trial: Trial?
+    self.@links: CalendarMark?
+    def self.trial: () -> Trial
+    def self.links: () -> CalendarMark
+    def self.opening: (?Invitations? invitations) -> Bakery::Opening
+
+    module Places
+      def self.fill: (untyped menu, Array[ViewModels::Place] places) -> void
+      def self.offer: (untyped app, Array[ViewModels::Place] places, people: bool) -> void
+      def self.bar: (Array[ViewModels::Place] places) -> Step::NSSplitViewItemAccessoryViewController
+    end
+
+    class HelpWindow < Step::NSObject
+      TITLES: Hash[String, String]
+      @controller: Controllers::Help
+      @help: ViewModels::Help
+      @memory: _Memory
+      @titles: Hash[String, String]
+      @reader: HelpReader?
+      @panel: HelpPanel?
+      @menu: untyped
+      def panel: () -> HelpPanel
+      def self.new: (Controllers::help_at_hand help, _Memory memory, ?searched: Controllers::help_at_hand) -> instance
+      def initialize: (Controllers::help_at_hand help, _Memory memory, ?searched: Controllers::help_at_hand) -> void
+      @searched: Controllers::help_at_hand
+      def there?: () -> bool
+      private def about: (Symbol? topic) -> ViewModels::HelpPage?
+      private def at: (String path) -> ViewModels::HelpPage?
+      def fill: (untyped app) -> void
+      def get_ready: () -> void
+      def menu_needs_update: (untyped menu) -> void
+      def open_about: (untyped sender) -> void
+      def open: (?Symbol? topic) -> void
+      def open_page: (String path) -> void
+      def open_help: (untyped) -> void
+      def open_contents: (?untyped) -> void
+      def button: (Symbol topic) -> Step::NSButton?
+      def offer: (Step::NSAlert alert, ?Symbol? topic) -> void
+      def alert_show_help: (untyped alert) -> bool
+      def search_for_items_with_search_string: (untyped words, result_limit: Integer, matched_item_handler: untyped) -> void
+      def localized_titles_for_item: (untyped path) -> Array[String]
+      def perform_action_for_item: (untyped path) -> void
+      def show_all_help_topics_for_search_string: (untyped words) -> void
+      def reader?: () -> bool
+      def reader: () -> HelpReader
+      private def show: (ViewModels::HelpPage? page) ?{ () -> void } -> void
+      private def soon: () { () -> void } -> void
+      private def make_panel: () -> HelpPanel
+    end
+
+    class HelpPanel < Step::NSPanel
+      SIZE: Step::CGSize
+      LEAST: Step::CGSize
+      OURS: Array[String]
+      @help: HelpWindow
+      def self.for: (HelpWindow help) -> HelpPanel
+      def belong_to: (HelpWindow help) -> void
+      def stand_beside: () -> void
+      def open_help: (untyped) -> void
+      def open_contents: (untyped) -> void
+      def go_back: (untyped) -> void
+      def go_forward: (untyped) -> void
+      def find_orders: (untyped) -> void
+      def find_next: (untyped) -> void
+      def find_previous: (untyped) -> void
+      def zoom_in: (untyped) -> void
+      def zoom_out: (untyped) -> void
+      def zoom_to_fit: (untyped) -> void
+      def print_paper: (untyped) -> void
+      def open_found: (untyped) -> void
+      def validate_menu_item: (untyped item) -> bool
+      def validate_toolbar_item: (untyped item) -> bool
+      private def ours?: (String action) -> bool
+      private def possible?: (String action) -> bool
+    end
+
+    class HelpReader < Step::NSObject
+      SPACE: String
+      ITEMS: Array[String]
+      SIZES: Array[Float]
+      ONLY_WHERE: Hash[String, Symbol]
+      @controller: Controllers::Help
+      @help: ViewModels::Help
+      @panel: HelpPanel
+      @memory: _Memory
+      @folder: String
+      @found: Array[ViewModels::HelpPage]
+      @surface: Step::NSView
+      @seen: bool?
+      attr_reader web: Step::WKWebView
+      attr_reader results: ThingTable
+      attr_reader find_bar: FindBar
+      attr_reader search: Step::NSSearchField
+      attr_writer outside: untyped
+      def outside: () -> untyped
+      def self.new: (Controllers::help_at_hand help, HelpPanel panel, _Memory memory) -> instance
+      def initialize: (Controllers::help_at_hand help, HelpPanel panel, _Memory memory) -> void
+      def page: () -> ViewModels::HelpPage?
+      def show: (ViewModels::HelpPage? page) -> void
+      def go_back: () -> void
+      def go_forward: () -> void
+      def look_up: (String words) -> void
+      def search_for: (String words) -> void
+      def open_found: () -> void
+      def find_in_page: () -> void
+      def find_on: (?backwards: bool) -> void
+      def larger: () -> void
+      def smaller: () -> void
+      def usual_size: () -> void
+      def print: () -> void
+      def possible?: (String action) -> bool
+      def web_view: (untyped web, ?decide_policy_for_navigation_action: untyped, ?decision_handler: untyped, ?did_finish_navigation: untyped) -> void
+      def web_view_web_content_process_did_terminate: (untyped) -> void
+      def toolbar_default_item_identifiers: (untyped) -> Array[String]
+      def toolbar_allowed_item_identifiers: (untyped) -> Array[String]
+      def toolbar: (untyped, item_for_item_identifier: String, will_be_inserted_into_toolbar: bool) -> untyped
+      def control_text_did_change: (untyped) -> void
+      def control: (untyped, text_view: untyped, do_command_by_selector: String) -> bool
+      private def within: (untyped url) -> String?
+      private def go: () { () -> void } -> void
+      private def end_search: () -> void
+      private def shown: () -> void
+      private def look_for: (String words, bool backwards) -> void
+      private def resize: (Float? size) -> void
+      private def make_web: () -> Step::WKWebView
+      private def make_results: () -> ThingTable
+      private def result: (ViewModels::HelpPage page) -> Step::NSView
+      private def make_search: () -> Step::NSSearchField
+      private def fill: () -> void
+      private def put_toolbar: () -> void
+      private def way: () -> Step::NSToolbarItemGroup
+      private def button: (String name, String label, String symbol, String action) -> Step::NSToolbarItem
+    end
+
+    class FindBar < Step::NSObject
+      @look: ^(String, bool) -> void
+      @done: ^() -> void
+      attr_reader view: Step::NSStackView
+      attr_reader field: Step::NSSearchField
+      attr_reader note: Step::NSTextField
+      def self.new: (^() -> void done) { (String, bool) -> void } -> instance
+      def initialize: (^() -> void done) { (String, bool) -> void } -> void
+      def words: () -> String
+      def show: () -> void
+      def hide: (untyped) -> void
+      def find: (?backwards: bool) -> void
+      def find_back: (untyped) -> void
+      def find_next: (untyped) -> void
+      def say: (bool found) -> void
+      def control_text_did_change: (untyped) -> void
+      def control: (untyped, text_view: untyped, do_command_by_selector: String) -> bool
+    end
+
+    class Inviting < Step::NSObject
+      OPTIONS: Integer
+      @invitations: Invitations
+      @people: Controllers::people_at_hand
+      @share: Controllers::sharing_at_hand
+      @trouble: ^(ViewModels::Notice) -> void
+      @button: untyped
+      @service: untyped
+      def self.new: (Invitations invitations, Controllers::people_at_hand people, Controllers::sharing_at_hand share) { (ViewModels::Notice) -> void } -> instance
+      def initialize: (Invitations invitations, Controllers::people_at_hand people, Controllers::sharing_at_hand share) { (ViewModels::Notice) -> void } -> void
+      def open: (untyped button) -> void
+      def provider: (untyped share) -> Step::NSItemProvider
+      def options_for_sharing_service: (untyped, share_provider: untyped) -> Integer
+      def anchoring_view_for_sharing_service: (untyped, show_relative_to_rect: untyped, preferred_edge: untyped) -> untyped
+      def sharing_service: (untyped, ?did_complete_for_items: untyped, ?error: untyped, ?did_save_share: untyped, ?did_stop_sharing: untyped) -> void
+      private def show: (untyped share) -> void
+      private def canceled?: (untyped error) -> bool
+      private def fail_for: (Symbol? why) -> void
+    end
+
+    class Together < Step::NSObject
+      include Collaborating
+      WIDTH: Integer
+      HIGHEST: Integer
+      @office: Office
+      def self.new: (Controllers::people_at_hand people, Controllers::sharing_at_hand share, Invitations invitations, Office office) -> instance
+      def initialize: (Controllers::people_at_hand people, Controllers::sharing_at_hand share, Invitations invitations, Office office) -> void
+      def item: () -> Step::NSToolbarItem
+      @popover: Step::NSPopover?
+      def collaboration_view_should_present_popover: (untyped view) -> bool
+      def collaboration_view_did_dismiss_popover: (untyped) -> void
+      def popover_did_close: (untyped) -> void
+      def show_people: (untyped) -> void
+      def wear: (untyped item, untyped view) -> void
+      def name: (untyped view) -> void
+      def list: () -> Step::NSStackView
+      def scrolling: (untyped list) -> untyped
+      def row: () -> Step::NSStackView
+      def write: (untyped row, ViewModels::Colleague colleague) -> void
+      def open_without_share: (untyped view, untyped list) -> void
+      def high: (untyped list) -> Step::NSScrollView
+    end
+
+    class DuePanel < Step::NSObject
+      WIDTH: Integer
+      @controller: Controllers::Reminders
+      @reminders: ViewModels::Reminders
+      @shown: ^(String) -> void
+      @due: ViewModels::Due?
+      attr_reader panel: Step::NSPanel
+      alias window panel
+      def self.new: (Controllers::reminders_at_hand reminders) { (String) -> void } -> instance
+      def initialize: (Controllers::reminders_at_hand reminders) { (String) -> void } -> void
+      def show: () -> void
+      def answer: (untyped sender) -> void
+      def show_order: (untyped) -> void
+      def put_away: (untyped) -> void
+      private def see_to: () { (ViewModels::Due) -> void } -> void
+      private def fill: (ViewModels::Due due) -> void
+      private def place: () -> void
+      private def say: (ViewModels::Due due) -> void
+      private def floating: () -> Step::NSPanel
+    end
+
+    class LockChoice < Step::NSObject
+      @panel: Step::NSSavePanel
+      @ending: String
+      attr_reader box: Step::NSButton
+      def self.new: (Step::NSSavePanel panel, String plain, String locked) -> instance
+      def initialize: (Step::NSSavePanel panel, String plain, String locked) -> void
+      def locked?: () -> bool
+      def choose: (untyped) -> void
+      private def show: () -> void
+    end
+
+    class PasswordQuestion < Step::NSObject
+      WIDTH: Integer
+      @judge: ^(*String) -> [bool, String?]
+      @fields: Array[Step::NSSecureTextField]
+      attr_reader alert: Step::NSAlert
+      attr_reader note: Step::NSTextField
+      def self.new: (ViewModels::Notice notice, Hash[String, untyped] fields, String done, ?help: HelpWindow?) { (*String) -> [bool, String?] } -> instance
+      def initialize: (ViewModels::Notice notice, Hash[String, untyped] fields, String done, ?help: HelpWindow?) { (*String) -> [bool, String?] } -> void
+      def ask: () -> Array[String]?
+      def control_text_did_change: (untyped) -> void
+      private def typed: () -> Array[String]
+      private def look: () -> void
+      private def field: (String caption, untyped kind) -> Step::NSSecureTextField
+    end
+
+    class CopyWindow < Step::NSObject
+      WIDTH: Integer
+      BETWEEN: Float
+      @controller: Controllers::CopyOnItsWay
+      @copy: ViewModels::Copy
+      @ended: (^() -> void)?
+      @words: Step::NSTextField
+      @turns: Step::NSTimer?
+      @stopped: bool?
+      attr_reader window: Step::NSWindow
+      attr_reader bar: Step::NSProgressIndicator
+      def self.new: (Controllers::copy_at_hand copy) ?{ () -> void } -> instance
+      def initialize: (Controllers::copy_at_hand copy) ?{ () -> void } -> void
+      def open: () -> self
+      def wait: () -> bool
+      def under_way?: () -> bool
+      def stop: (untyped) -> void
+      private def end_at_once: () -> self
+      private def begin_turns: () -> void
+      private def go_on: () -> void
+      private def show: () -> void
+      private def leave: () -> void
+    end
+
+    class CalendarPane < Step::NSObject
+      @controller: Controllers::PickupCalendar
+      @calendar: ViewModels::PickupCalendar
+      @changed: ^() -> void
+      @choosing: bool
+      attr_reader view: Step::NSStackView
+      attr_reader switch: Step::NSSwitch
+      attr_reader calendars: Step::NSPopUpButton
+      attr_reader why_not: Step::NSTextField
+      attr_reader button: Step::NSButton
+      def self.new: (Controllers::calendar_at_hand calendar) { () -> void } -> instance
+      def initialize: (Controllers::calendar_at_hand calendar) { () -> void } -> void
+      def turn: (untyped sender) -> void
+      def choose: (untyped sender) -> void
+      def allow: (untyped sender) -> void
+      def show: () -> void
+      private def say: (String? text) -> void
+      private def show_calendars: () -> void
+      private def add: (String title, String? id) -> void
+      private def items: () -> Step::NSMenu
+    end
+
+    class RemindersPane < Step::NSObject
+      @controller: Controllers::Reminders
+      @reminders: ViewModels::Reminders
+      @changed: ^() -> void
+      @entry: Entry
+      @why_not: Step::NSTextField
+      attr_reader view: Step::NSStackView
+      attr_reader cakes: Step::NSSwitch
+      attr_reader pickups: Step::NSSwitch
+      attr_reader ahead: NumberField
+      def self.new: (Controllers::reminders_at_hand reminders) { () -> void } -> instance
+      def initialize: (Controllers::reminders_at_hand reminders) { () -> void } -> void
+      def choose: (untyped sender) -> void
+      def show: () -> void
+      private def look: () -> ViewModels::Reminders
+      private def switch: (String says) -> Step::NSSwitch
+    end
+
+    class PeoplePane < Step::NSObject
+      WIDTH: Integer
+      @controller: Controllers::People
+      @people: ViewModels::People
+      @changed: ^() -> void
+      @others: Step::NSStackView
+      @hindrance: Step::NSTextField
+      @ending: Step::NSTextField
+      @name_row: Step::NSView?
+      attr_reader view: Step::NSStackView
+      attr_reader name: TextField
+      attr_reader invite: Step::NSButton
+      def self.new: (Controllers::people_at_hand people, Controllers::sharing_at_hand share, untyped office, ?HelpWindow? help) { () -> void } -> instance
+      def initialize: (Controllers::people_at_hand people, Controllers::sharing_at_hand share, untyped office, ?HelpWindow? help) { () -> void } -> void
+      def call_me: (untyped) -> void
+      def show: () -> void
+      private def note: () -> Step::NSTextField
+      private def say: (Step::NSTextField note, String? text) -> void
+      private def owner_s: () -> Array[Step::NSView]
+      private def guest_s: (untyped office) -> Array[Step::NSView]
+      private def name_row: () -> Step::NSView
+    end
+    def self.place: () -> String
+
+    module SharingNews
+      def self.line: (Controllers::sharing_at_hand share, Office office) -> Step::NSSplitViewItemAccessoryViewController
+      def self.banner: (Controllers::sharing_at_hand share, Office office) -> Step::NSSplitViewItemAccessoryViewController
+      def self.button: (Office office) -> Step::NSButton
+      def self.show: (Step::NSButton button, String title, ViewModels::News news) -> void
+      def self.bar_with: (Step::NSButton button) -> Step::NSSplitViewItemAccessoryViewController
+      def self.symbol: (ViewModels::News news) -> String
+      def self.follow: (Controllers::sharing_at_hand share) { (ViewModels::Sharing) -> void } -> void
+    end
+
+    class SharingPane < Step::NSObject
+      @share: Controllers::sharing_at_hand
+      @ask: untyped
+      attr_reader view: Step::NSView
+      def self.new: (Controllers::sharing_at_hand share, untyped ask, ?HelpWindow? help) -> instance
+      def initialize: (Controllers::sharing_at_hand share, untyped ask, ?HelpWindow? help) -> void
+      def go_ahead: (untyped sender) -> void
+    end
+
+    class LookingWindow < Step::NSObject
+      @share: Controllers::sharing_at_hand
+      @window: Step::NSWindow
+      @help: HelpWindow?
+      def self.new: (Controllers::sharing_at_hand share, ?HelpWindow? help) -> instance
+      def initialize: (Controllers::sharing_at_hand share, ?HelpWindow? help) -> void
+      def wait: () -> void
+      def stop: () -> void
+      def stop_looking: (untyped sender) -> void
+      private def content: (ViewModels::News? news) -> Step::NSView
+    end
+
+    class Safekeeping
+      @opening: Bakery::Opening
+      @ask: untyped
+      attr_reader share: Controllers::sharing_at_hand
+      attr_reader history: UndoHistory
+      attr_reader invitation: untyped
+      @invitations: Invitations?
+      attr_reader help: HelpWindow?
+      def initialize: (Bakery::Opening opening, ?ask: untyped, ?invitations: Invitations?, ?help: HelpWindow?) -> void
+      def invited: (untyped invitation) -> void
+      def accept: (untyped invitation) { (bool joined) -> void } -> void
+      def leave: () { () -> void } -> void
+      def places: () -> Array[ViewModels::Place]
+      def go_to: (String? id) -> void
+      def copyable?: () -> bool
+      def when_ended: () { () -> void } -> void
+      def tell_news: () -> void
+      def people: () -> Controllers::people_at_hand?
+      def inviting: () -> Inviting?
+      def together: (Office office) -> Together?
+      private def told: (ViewModels::Notice? notice) { () -> void } -> void
+      def listen_for_the_help: () -> void
+      def go_on_with: (untyped activity) -> bool
+      def meanwhile: () -> ViewModels::Notice?
+      def place: () -> String?
+      def open: () -> House?
+      def give_up: (StandardError error) -> void
+      def make_copy: () -> void
+      def bring_back: () -> bool?
+      @copying: CopyWindow?
+      def copying: () -> CopyWindow?
+      def copy_to_lose?: () -> bool
+      private def choose_place: () -> [String, bool]?
+      private def lock_copy: (String path) -> Controllers::copy_at_hand?
+      private def new_password: (Controllers::NewPassword controller, ViewModels::NewPassword shown) -> bool
+      private def old_password: (ViewModels::Notice notice) -> String?
+      BETWEEN: Float
+      private def prepare: () -> void
+      private def say: (ViewModels::Notice notice) -> void
+      private def ask: ((ViewModels::Notice | ViewModels::Question) question, *String buttons, ?always: bool) -> untyped
+      private def put_back: (String copy) -> void
+      private def fetched?: (String copy) -> bool
+      private def open_or_ask: () -> bool
+      private def answer: (Symbol choice) -> void
+      @controller: Controllers::Opening
+      @shown: ViewModels::Opening
+      private def look: () -> ViewModels::Opening
+      private def choice_of: (ViewModels::Question question, *String others) -> Symbol?
+      private def begin_or_go_on: () -> bool
+      private def begin_as_chosen: (String words) -> bool
+      private def choose_copy: () -> String?
+      private def panel_for_copies: () -> Step::NSOpenPanel
+    end
+    def self.columns: (*String names) -> Array[Column]
+
+    module Numbers
+      NSGridCellPlacementNone: Integer
+      NSGridCellPlacementTrailing: Integer
+      NSGridRowAlignmentNone: Integer
+      NSGridRowAlignmentFirstBaseline: Integer
+    end
+
+    module Build
+      def self?.motion?: () -> bool
+      def self?.window: (Step::NSViewController controller, ?size: Step::CGSize?, ?toolbar: Step::NSToolbar?, ?style: Integer) -> Step::NSWindow
+      def self?.outlives_closing: (Step::NSWindow window) -> Step::NSWindow
+      def self?.news: (String title, Step::NSView content) -> Step::NSWindow
+      def self?.within: (untyped element, String role) -> Array[untyped]
+      def self?.label: (String text) -> Step::NSTextField
+      def self?.title: (String text) -> Step::NSTextField
+      def self?.form: (Hash[String, Step::NSView] rows, ?tops: Hash[String, points]) -> Step::NSGridView
+      def self?.lower: (untyped row, points points) -> void
+      def self?.say: (untyped control, String caption) -> void
+      def self?.explanation: (String text, points width) -> Step::NSTextField
+      def self?.note: (String text) -> Step::NSTextField
+      def self?.warning_sign: (String meaning) -> Step::NSImageView
+      def self?.center: [V < Step::NSView] (V outer, Step::NSView inner) -> V
+      def self?.row: (*Step::NSView views, ?spacing: points) -> Step::NSStackView
+      def self?.column: (*Step::NSView views, ?spacing: points) -> Step::NSStackView
+      def self?.stack: (Array[Step::NSView] views, Integer orientation, Integer alignment, points spacing) -> Step::NSStackView
+      def self?.button: (String title, untyped target, String | Symbol action) -> Step::NSButton
+      def self?.symbol_button: (String symbol, String meaning, untyped target, String | Symbol action) -> Step::NSButton
+      def self?.width: [V < Step::NSView] (V view, points points) -> V
+      def self?.height: [V < Step::NSView] (V view, points points) -> V
+      def self?.space: () -> Step::NSView
+      def self?.scroll: (Step::NSView view, ?border: bool) -> Step::NSScrollView
+      def self?.fill: [V < Step::NSView] (V outer, Step::NSView inner, ?margin: points, ?below: points, ?stretch: bool) -> V
+      def self?.cover: [V < Step::NSView] (V outer, Step::NSView inner) -> V
+      def self?.pin: [V < Step::NSView] (V outer, Step::NSView inner, Array[Step::NSLayoutConstraint] constraints) -> V
+      def self?.cell: (Step::NSTableView table, String name, String text) -> untyped
+      def self?.new_cell: (String name) -> Step::NSTableCellView
+      def self?.symbol: (String name, String meaning) -> untyped
+      def self?.color: (untyped color) -> Step::NSColor
+      def self?.amounts: (untyped color) -> Array[Float]
+    end
+
+    # What a form or a cake shows: an order to look at and to change, or nil.
+    interface _Subject
+      def house: () -> House
+      def at_hand: () -> ([Controllers::Settling, ViewModels::Order] | [Controllers::Order, ViewModels::Order] | nil)
+      def order: () -> ViewModels::Order?
+      def page: () -> ViewModels::OrderPage?
+      # As House#form or House#draft has it.
+      def filling: () -> ([Controllers::OrderForm, ViewModels::OrderForm, Controllers::order_parts] | [Controllers::Draft, ViewModels::Draft, Controllers::order_parts] | nil)
+      def form: () -> (ViewModels::OrderForm | ViewModels::Draft | nil)
+      def watch: () { (Symbol) -> void } -> void
+    end
+
+    # What has a cake to show and to change.
+    interface _WithCake
+      # A controller, its view model, and the parts, of a form that has a cake.
+      def filling: () -> untyped
+      def form: () -> untyped
+    end
+
+    # What remembers how somebody left the office.
+    interface _Memory
+      def []: (String setting) -> untyped
+      def []=: (String setting, untyped value) -> void
+      def window: (untyped window, String part) ?{ () -> void } -> void
+      def split: (untyped split, String part) -> void
+      def table: (Step::NSTableView table, String part) -> void
+      def toolbar: (String part) -> Step::NSToolbar
+    end
+
+    class Memory
+      NAME: String
+      @settings: untyped
+      @name: String
+      def self.new: (_Names trial, ?String clone) -> instance
+      def initialize: (_Names trial, ?String clone) -> void
+      private def take_along: (String clone) -> void
+      def []: (String setting) -> untyped
+      def []=: (String setting, untyped value) -> void
+      def window: (untyped window, String part) ?{ () -> void } -> void
+      def split: (untyped split, String part) -> void
+      def table: (Step::NSTableView table, String part) -> void
+      def toolbar: (String part) -> Step::NSToolbar
+    end
+
+    class Forgetful
+      @settings: Hash[String, untyped]
+      def initialize: () -> void
+      def []: (String setting) -> untyped
+      def []=: (String setting, untyped value) -> void
+      def window: (untyped window, String _part) ?{ () -> void } -> void
+      def split: (untyped _split, String _part) -> void
+      def table: (Step::NSTableView _table, String _part) -> void
+      def toolbar: (String part) -> Step::NSToolbar
+    end
+
+    module Looked
+      # Of a pair, or of a form, whose third thing are the parts.
+      def self.at: [C < _LooksAgain, S] ([C, S] pair) -> S
+                 | [C < _LooksAgain, S] ([C, S]? pair) -> S?
+                 | [C < _LooksAgain, S, P] ([C, S, P] filling) -> S
+                 | [C < _LooksAgain, S, P] ([C, S, P]? filling) -> S?
+    end
+
+    class Desk
+      attr_reader house: House
+      @late: Array[^() -> void]
+      attr_reader memory: _Memory
+      attr_reader history: UndoHistory
+      attr_reader find: Controllers::OrderBook
+      attr_reader found: ViewModels::OrderBook
+      def part?: (String? name) -> bool
+      def found?: (String id) -> bool
+      @watchers: Array[^(Symbol) -> void]
+      @selected: String?
+      @here: bool
+      @lists: (^(String) -> bool)?
+      def initialize: (House house, UndoHistory history, _Memory memory) -> void
+      def watch: () { (Symbol) -> void } -> ^(Symbol) -> void
+      def forget: (^(Symbol) -> void block) -> void
+      def watch_from: (Step::NSViewController room) { (Symbol) -> void } -> void
+      def catch_up: () -> void
+      def at_work: () -> ViewModels::AtWork
+      def work: () -> Controllers::AtWork
+      @at_work: [Controllers::AtWork, ViewModels::AtWork]?
+      def baking: () -> ViewModels::Baking
+      @baking: [Controllers::Oven, ViewModels::Baking]?
+      def allows?: (String action) -> bool
+      def tell: (Symbol what) -> void
+      def selected: () -> String?
+      def last_selected: () -> String?
+      def at_hand: () -> [Controllers::Order, ViewModels::Order]?
+      def order: () -> ViewModels::Order?
+      def page: () -> ViewModels::OrderPage?
+      def filling: () -> [Controllers::OrderForm, ViewModels::OrderForm, Controllers::order_parts]?
+      def form: () -> ViewModels::OrderForm?
+      def select: (String? id) -> void
+      def enter: () ?{ (String) -> bool } -> void
+      def look_again: () -> void
+      private def show_what_was_undone: () -> void
+    end
+
+    class OneOrder
+      @desk: Desk
+      @blocks: Array[^(Symbol) -> void]
+      attr_reader id: String?
+      def initialize: (Desk desk) -> void
+      def show: (String id) -> void
+      def house: () -> House
+      def at_hand: () -> [Controllers::Order, ViewModels::Order]?
+      def order: () -> ViewModels::Order?
+      def page: () -> ViewModels::OrderPage?
+      def filling: () -> [Controllers::OrderForm, ViewModels::OrderForm, Controllers::order_parts]?
+      def form: () -> ViewModels::OrderForm?
+      def watch: () { (Symbol) -> void } -> void
+      def close: () -> void
+    end
+
+    module Press
+      self.@count: Integer?
+      def self.now: () -> Integer?
+      def self.watch: () -> Integer
+    end
+
+    class Drafting
+      attr_reader house: House
+      attr_reader history: UndoHistory
+      attr_reader filling: [Controllers::Draft, ViewModels::Draft, Controllers::order_parts]
+      def controller: () -> Controllers::Draft
+      def form: () -> ViewModels::Draft
+      def photo: () -> ViewModels::Photo
+      @watchers: Array[^() -> void]
+      def initialize: (House house, **untyped begun) -> void
+      def begin_with: (**untyped begun) -> void
+      def at_hand: () -> [Controllers::Settling, ViewModels::Order]
+      def order: () -> ViewModels::Order
+      def page: () -> ViewModels::OrderPage
+      def watch: () { (Symbol) -> void } -> void
+    end
+
+    class Entry < Step::NSObject
+      @now: ^() -> untyped
+      @show: ^(untyped, untyped) -> void
+      @change: ^(untyped) -> void
+      @shown: String?
+      attr_reader control: untyped
+      def self.new: (Step::NSControl control, now: ^() -> untyped, show: ^(untyped, untyped) -> void, change: ^(untyped) -> void) -> instance
+      def initialize: (Step::NSControl control, now: ^() -> untyped, show: ^(untyped, untyped) -> void, change: ^(untyped) -> void) -> void
+      def use: (untyped) -> void
+      def refresh: (?untyped now) -> void
+      def enabled=: (bool enabled) -> void
+      private def text?: () -> bool
+      private def text: () -> String
+      private def typing?: () -> bool
+      private def put: (untyped thing) -> void
+    end
+
+    class Field < Entry
+      def self.new: (_WithCake subject, Step::NSControl control, show: ^(untyped, untyped) -> void, change: ^(untyped, untyped) -> void) -> instance
+      def initialize: (_WithCake subject, Step::NSControl control, show: ^(untyped, untyped) -> void, change: ^(untyped, untyped) -> void) -> void
+      def show: (untyped form) -> void
+    end
+
+    module Menus
+      HOLDING: Hash[Symbol, Integer]
+      self.@presenter: Presenters::_ShowsMenus
+      def self.presenter: () -> Presenters::_ShowsMenus
+      def self.presenter=: (Presenters::_ShowsMenus presenter) -> void
+      def self.applies?: (untyped item) -> bool
+      def self.menu: (ViewModels::Menu given) -> Step::NSMenu
+      def self.context: (ViewModels::Menu given) -> Step::NSMenu
+      # A Command, or a Menu.
+      def self.item: (untyped given) -> Step::NSMenuItem
+      def self.plain: (String title, String? action) -> Step::NSMenuItem
+      def self.install: (untyped app, ?Array[ViewModels::Menu] more) -> void
+    end
+
+    class OnlyWhatApplies < Step::NSObject
+      def menu_needs_update: (Step::NSMenu menu) -> void
+    end
+
+    module Carrying
+      ORDER: String
+      CAKE: String
+      def self.pick_up: (ViewModels::OrderRow line) -> Step::NSPasteboardItem
+      def self.pick_up_cake: (String id) -> Step::NSPasteboardItem
+      def self.order: (untyped dragging) -> String?
+      def self.cake: (untyped dragging) -> String?
+    end
+
+    class Drawn < Data
+      attr_reader of: untyped
+      attr_reader make: ^() -> Step::NSView
+      def self.new: (untyped of, ^() -> Step::NSView make) -> instance
+    end
+
+    class Column < Data
+      attr_reader name: String
+      attr_reader title: String
+      attr_reader width: Integer
+      attr_reader shows: ^(untyped) -> (String | Drawn)
+      attr_reader least: untyped
+      def self.new: (String name, String title, Integer width, ^(untyped) -> (String | Drawn) shows, ?Integer least) -> instance
+      def initialize: (name: String, title: String, width: Integer, shows: ^(untyped) -> (String | Drawn), ?least: untyped) -> void
+    end
+
+    class ThingTable < Step::NSTableView
+      @columns: Hash[String, Column]
+      @things: ^() -> (Array[untyped] | ViewModels::Rows[untyped])
+      @opens: String
+      def open_chosen: (untyped) -> void
+      @shown: untyped
+      # The things whose rows AppKit has, which stay while nothing is shown.
+      @rows: untyped
+      @had_keyboard: bool
+      private def say_nothing: () -> void
+      private def takes_drops?: () -> bool
+      private def hide: (bool empty) -> void
+      @refreshing: bool
+      @when_chosen: (^() -> void)?
+      @when_empty: untyped
+      @nothing: Nothing?
+      def self.showing: (Array[Column] columns, opens: String, menu: Step::NSMenu?) { () -> (Array[untyped] | ViewModels::Rows[untyped]) } -> ThingTable
+      def set_up: (Array[Column] columns, opens: String, menu: Step::NSMenu?) { () -> (Array[untyped] | ViewModels::Rows[untyped]) } -> void
+      def when_chosen: () { () -> void } -> self
+      def when_empty: () { () -> untyped } -> self
+      def surface: () -> Step::NSView
+      def chosen: () -> untyped
+      def refresh: () -> void
+      def choose_again: () -> void
+      @written: Hash[Integer, Hash[String, String | Drawn]]
+      private def mark: (String? id) -> void
+      private def row_of: (String? id) -> Integer?
+      private def show_rows: () -> void
+      private def write_in: (Integer row) -> Array[[Integer, Integer]]
+      private def places: (Array[Integer] numbers) -> Step::NSIndexSet
+      def choose: (String id) -> void
+      def menu_for_event: (Step::NSEvent event) -> untyped
+      def key_down: (untyped event) -> void
+      def view_did_move_to_window: () -> void
+      def number_of_rows_in_table_view: (untyped) -> Integer
+      def accessibility_rows: () -> untyped
+      def accessibility_children: () -> untyped
+      def table_view: (untyped table, ?view_for_table_column: untyped, ?row: untyped, ?pasteboard_writer_for_row: untyped, ?sort_descriptors_did_change: untyped) -> untyped
+      def table_view_selection_did_change: (untyped) -> void
+      private def chosen_id: () -> String?
+      private def choose_row: (Integer row) -> bool
+      private def pick_up: (untyped thing) -> untyped
+      private def sort: () -> void
+      private def table_column: (Column column) -> Step::NSTableColumn
+      private def place_of: (String id) -> Integer?
+    end
+
+    class Nothing
+      @title: Step::NSTextField
+      @text: Step::NSTextField
+      @buttons: Step::NSStackView
+      attr_reader view: Step::NSStackView
+      def initialize: () -> void
+      ACTIONS: Hash[Symbol, String]
+      ASK: Array[Symbol]
+      def self.button: (ViewModels::Nothing nothing, Symbol act) -> String
+      def say: (ViewModels::Nothing? nothing) -> void
+    end
+
+    class TakersTable < OrderTable
+    end
+
+    class Takers < Step::NSViewController
+      SIZE: Step::CGSize
+      @desk: Desk
+      @office: Office
+      @commands: TakerCommands
+      @controller: Controllers::Shelf
+      @shown: ViewModels::ShelfPage
+      @follow: (^(Symbol) -> void)?
+      @popover: Step::NSPopover?
+      @panel: Step::NSPanel?
+      attr_reader id: String
+      attr_reader table: TakersTable
+      def self.new: (Desk desk, Office office, String id) -> instance
+      def initialize: (Desk desk, Office office, String id) -> void
+      def load_view: () -> void
+      def window: () -> untyped
+      def at_hand: () -> [Controllers::Order, ViewModels::Order]?
+      def kept?: () -> bool
+      def show_beside: (untyped place, Step::NSView view) -> void
+      def keep: () -> void
+      def close: () -> void
+      def leave: () -> void
+      def popover_should_detach: (untyped) -> bool
+      def popover_will_close: (untyped) -> void
+      def popover_did_close: (untyped) -> void
+      def popover_did_detach: (untyped) -> void
+      def supplemental_target_for_action: (String action, sender: untyped) -> untyped
+      private def refresh: () -> void
+      private def call_it: (String ingredient) -> void
+      private def step_aside: (Step::NSPanel panel) -> void
+      private def make_popover: () -> Step::NSPopover
+      private def move_into_panel: () -> void
+      private def let_go_of_popover: () -> Step::NSPopover?
+    end
+
+    class OrderTable < ThingTable
+      @desk: Desk
+      def self.showing: (Desk desk, Array[Column] columns) { () -> (Array[ViewModels::OrderRow] | Array[ViewModels::TakerRow] | Array[ViewModels::RackRow] | Array[ViewModels::DayRow] | ViewModels::Rows[untyped]) } -> instance
+      def set_up_orders: (Desk desk, Array[Column] columns) { () -> (Array[ViewModels::OrderRow] | Array[ViewModels::TakerRow] | Array[ViewModels::RackRow] | Array[ViewModels::DayRow] | ViewModels::Rows[untyped]) } -> void
+      def make_sortable: () -> OrderTable
+      @takes: (^(String) -> untyped)?
+      @dropped: untyped
+      def sort_as_shown: () -> void
+      def when_dropped: (^(String) -> untyped takes) { (String) -> void } -> void
+      def table_view: (untyped table, ?row: untyped, ?validate_drop: untyped, ?accept_drop: untyped, ?proposed_row: untyped, ?proposed_drop_operation: untyped, ?drop_operation: untyped, **untyped others) -> untyped
+      private def drop_anywhere: () -> Integer
+      def copy: (untyped) -> void
+      def validate_user_interface_item: (untyped item) -> untyped
+      def table_view_selection_did_change: (untyped) -> void
+      private def chosen_id: () -> String?
+      private def line: () -> ViewModels::OrderRow?
+      private def pick_up: (untyped line) -> untyped
+      private def sort: () -> void
+    end
+
+    class TextField < Step::NSTextField
+      def self.with: (?String value, ?width: points, ?example: String, ?says: String?) ?{ () -> void } -> instance
+      attr_writer heard: (^() -> void)?
+      def text: () -> String
+      def text=: (untyped text) -> void
+      def text_did_change: (untyped notification) -> void
+      def wrong?: () -> bool
+      def show_whether_wrong: () -> void
+    end
+
+    class MessageField < TextField
+      POINTS: Float
+      def self.for: (CakeFields fields) -> MessageField
+      def self.dressed: (ViewModels::Cake cake) -> untyped
+      def show: (ViewModels::Cake cake) -> void
+    end
+
+    class MessageCell < Step::NSTextFieldCell
+      @editor: MessageEditor?
+      attr_accessor fields: untyped
+      def field_editor_for_view: (untyped view) -> MessageEditor
+    end
+
+    class MessageEditor < Step::NSTextView
+      SIZE: Float
+      STEP: Float
+      KEYS: Hash[String, Symbol]
+      attr_accessor fields: untyped
+      def valid_modes_for_font_panel: (untyped panel) -> Integer
+      def paste: (untyped sender) -> void
+      def change_font: (untyped manager) -> void
+      def change_color: (untyped panel) -> void
+      def change_attributes: (untyped sender) -> void
+      def update_font_panel: () -> void
+      def make_bold: (untyped sender) -> void
+      def make_italic: (untyped sender) -> void
+      def underline: (untyped sender) -> void
+      def make_bigger: (untyped sender) -> void
+      def make_smaller: (untyped sender) -> void
+      def perform_key_equivalent: (untyped event) -> bool
+      def dress: (ViewModels::Cake cake) -> void
+      def dress_typed: () -> void
+      private def filling: () -> [Controllers::CakeForm, ViewModels::CakeForm, untyped]?
+      private def letters: (Controllers::CakeForm controller, ViewModels::CakeForm form, Integer from, Integer size) -> Array[ViewModels::Piece]
+      private def chosen: () -> [Integer, Integer]
+      private def paint: () { (Controllers::CakeForm controller, ViewModels::CakeForm form, Integer from, Integer size, ViewModels::Piece piece) -> void } -> void
+      private def switch: (String name) { (ViewModels::Piece piece) -> bool } -> void
+      private def grow: (Float times) -> void
+      private def font_of: (ViewModels::CakeForm form, ViewModels::Piece piece) -> untyped
+    end
+
+    class SizesField < TextField
+      attr_writer reads: ^(String) -> bool?
+      def wrong?: () -> bool
+    end
+
+    class NumberField < TextField
+      def self.numbered: (?width: points, ?example: String, ?says: String?) ?{ () -> void } -> NumberField
+      def self.typed: (String text, ?width: points, ?example: String, ?says: String?) ?{ () -> void } -> NumberField
+      attr_reader unit: String?
+      def unit=: (String? unit) -> void
+      def number: () -> untyped
+      def number=: (untyped number) -> void
+    end
+
+    class Sheet < Step::NSObject
+      STYLE: Integer
+      @write_down: ^() -> void
+      @done: Step::NSButton
+      attr_reader window: untyped
+      def self.new: (String title, Step::NSView content, done: String) { () -> void } -> instance
+      def initialize: (String title, Step::NSView content, done: String) { () -> void } -> void
+      def open_on: (untyped parent, Step::NSView first) -> void
+      @why: Step::NSTextField
+      def ready: (bool complete, ?String done, ?why: String?) -> void
+      def finish: (untyped) -> void
+      def cancel: (untyped) -> void
+      private def close: () -> void
+    end
+
+    class ShelfSheet < Step::NSObject
+      @controller: Controllers::ShelfEntry
+      @form: ViewModels::ShelfForm
+      @summary: Step::NSTextField
+      attr_reader sheet: Sheet
+      attr_reader fields: Array[NumberField]
+      def self.new: (Controllers::ShelfEntry controller, ViewModels::ShelfForm form) -> instance
+      def initialize: (Controllers::ShelfEntry controller, ViewModels::ShelfForm form) -> void
+      def open_on: (untyped window) -> void
+      def choose_way: (untyped sender) -> void
+      private def ways: () -> Step::NSSegmentedControl
+      private def enter: (Integer place) -> void
+      private def show: () -> void
+    end
+
+    class Picks < Step::NSObject
+      @names: ^() -> [Controllers::Names, ViewModels::Names]?
+      private def look: (?Array[String] standing, ?String? typed) -> ViewModels::Names?
+      private def standing: () -> Array[String]
+      private def choose: (Controllers::Names controller, Array[String] names) -> void
+      @more: String?
+      @unknown: untyped
+      @changed: (^() -> void)?
+      @shown: Array[String]
+      attr_reader view: Step::NSView
+      attr_reader tokens: untyped
+      attr_reader menu: untyped
+      def self.new: (String says, ^() -> [Controllers::Names, ViewModels::Names]? names, ?width: points, ?example: String, ?more: String?, ?unknown: untyped) ?{ () -> void } -> instance
+      def initialize: (String says, ^() -> [Controllers::Names, ViewModels::Names]? names, ?width: points, ?example: String, ?more: String?, ?unknown: untyped) ?{ () -> void } -> void
+      def chosen: () -> Array[String]
+      def show: () -> void
+      def enabled=: (bool enabled) -> void
+      def typed: (untyped) -> void
+      def picked: (untyped) -> void
+      def token_field: (untyped, ?completions_for_substring: untyped, ?index_of_token: untyped, ?index_of_selected_item: untyped, ?should_add_objects: untyped, ?at_index: untyped) -> Array[String]
+      private def put: (Array[String] names, ?typing: untyped) -> void
+      private def take_what_stands: () -> void
+      private def take: () { (Controllers::Names controller) -> void } -> void
+      private def field: (String says, points width, String example) -> Step::NSTokenField
+      private def pull_down: (String says) -> Step::NSPopUpButton
+      private def fill_menu: (Array[String] names) -> void
+    end
+
+    class Choice < Step::NSComboBox
+      def self.of: (Array[String] names, ?String value, ?width: points, ?example: String, ?says: String?) ?{ () -> void } -> instance
+      attr_writer heard: (^() -> void)?
+      def list: (Array[String] names) -> void
+      def text: () -> String
+      def text_did_change: (untyped notification) -> void
+      def chosen: (untyped) -> void
+    end
+
+    class CustomerSheet
+      attr_reader sheet: Sheet
+      attr_reader name: TextField
+      attr_reader phone: TextField
+      attr_reader allergies: Picks
+      @controller: Controllers::CustomerForm
+      @form: ViewModels::CustomerForm
+      def initialize: ([Controllers::CustomerForm, ViewModels::CustomerForm, { allergies: [Controllers::Names, ViewModels::Names] }] filling) -> void
+      private def write_down: (Controllers::Names names) -> void
+      def open_on: (untyped window) -> void
+      private def show: () -> void
+    end
+
+    class CustomersRoom < Step::NSViewController
+      COLUMNS: Array[Column]
+      @desk: Desk
+      @office: Office
+      @controller: Controllers::Customers
+      @shown: ViewModels::CustomersList
+      private def look: () -> ViewModels::CustomersList
+      @acts: Array[Step::NSButton]
+      attr_reader table: ThingTable
+      attr_reader sheet: CustomerSheet
+      attr_reader card: Card
+      def self.new: (Desk desk, Office office) -> instance
+      def initialize: (Desk desk, Office office) -> void
+      def load_view: () -> void
+      def edit_customer: (untyped) -> void
+      def show_customer_orders: (untyped) -> void
+      def new_order_for_customer: (untyped) -> void
+      def forget_customer: (untyped) -> void
+      def validate_user_interface_item: (untyped item) -> bool
+      private def chosen: () -> untyped
+    end
+
+    class TextArea < Step::NSTextView
+      def self.sized: (points width, points height, says: String) -> TextArea
+      def framed: () -> Step::NSScrollView
+      def insert_tab: (untyped) -> void
+      def insert_backtab: (untyped) -> void
+    end
+
+    class FlavorSheet
+      @controller: Controllers::RecipeForm
+      @recipe: ViewModels::RecipeForm
+      @names: [Controllers::Names, ViewModels::Names]
+      @brought: Step::NSTextField
+      @news: Step::NSTextField
+      attr_reader sheet: Sheet
+      attr_reader name: TextField
+      attr_reader contains: Picks
+      attr_reader lines: RecipeLines
+      attr_reader inches: NumberField
+      attr_reader method: TextArea
+      def initialize: ([Controllers::RecipeForm, ViewModels::RecipeForm, { contains: [Controllers::Names, ViewModels::Names] }] filling) ?{ (String) -> void } -> void
+      def open_on: (untyped window) -> void
+      private def form: () -> Step::NSView
+      private def show: () -> void
+      private def read: () -> void
+      private def write_down: () ?{ (String) -> void } -> void
+    end
+
+    class RecipeLines
+      SHOWN: Integer
+      @names: Array[String]
+      @changed: ^() -> void
+      @stack: Step::NSStackView
+      attr_reader view: Step::NSScrollView
+      attr_reader rows: Array[RecipeRow]
+      def initialize: (ViewModels::RecipeForm recipe) { () -> void } -> void
+      def read: () -> Array[Hash[Symbol, String]]
+      def show: (Array[ViewModels::RecipeLine] lines) -> void
+      @later: Array[ViewModels::RecipeLine]
+      @complete: bool
+      private def add: (ViewModels::RecipeLine? line) -> void
+      private def add_next: () -> bool
+      private def change: () -> void
+      private def drop: (RecipeRow row) -> void
+    end
+
+    class TopDown < Step::NSView
+    end
+
+    class RecipeRow < Step::NSObject
+      @heard: ^(bool) -> void
+      @known: Step::NSTextField
+      @remove: Step::NSButton
+      attr_reader view: Step::NSView
+      attr_reader name: Choice
+      attr_reader amount: NumberField
+      attr_reader unit: TextField
+      def self.new: (ViewModels::RecipeLine? line, Array[String] names) { (bool) -> void } -> instance
+      def initialize: (ViewModels::RecipeLine? line, Array[String] names) { (bool) -> void } -> void
+      def read: () -> Hash[Symbol, String]
+      def blank?: () -> bool
+      def take_away: (untyped) -> void
+      def show: (ViewModels::RecipeLine? line, last: bool) -> void
+    end
+
+    class RecipesRoom < Step::NSViewController
+      @desk: Desk
+      @controller: Controllers::Recipes
+      @shown: ViewModels::RecipesList
+      private def look: () -> ViewModels::RecipesList
+      @acts: Array[Step::NSButton]
+      attr_reader table: ThingTable
+      attr_reader card: Card
+      attr_reader sheet: FlavorSheet
+      def self.new: (Desk desk) -> instance
+      def initialize: (Desk desk) -> void
+      def load_view: () -> void
+      def new_flavor: (untyped) -> void
+      def edit_flavor: (untyped) -> void
+      def drop_flavor: (untyped) -> void
+      def validate_user_interface_item: (untyped item) -> bool
+      private def open_sheet: (ViewModels::FlavorRow? flavor) -> void
+      private def columns: () -> Array[Column]
+    end
+
+    class Card < Step::NSViewController
+      WIDTH: Integer
+      CAPTIONS: Integer
+      @nothing: String
+      @target: untyped
+      @buttons: Array[Step::NSButton]
+      @parts: Step::NSStackView
+      @about: ViewModels::About?
+      def self.saying: (String nothing, untyped target, Hash[String, String] acts) -> Card
+      def set_up: (String nothing, untyped target, Hash[String, String] acts) -> void
+      def load_view: () -> void
+      def show: (ViewModels::About? about) -> void
+      private def parts: (ViewModels::About about) -> Array[Step::NSView]
+      private def facts: (Hash[String, String] texts) -> Step::NSView
+      private def list: (String title, Array[String] lines) -> Step::NSView
+    end
+
+    class Inspector < Step::NSViewController
+      @cards: Hash[String, Card]
+      @form: OrderForm
+      attr_reader shown: untyped
+      def self.item: (untyped controller) -> Step::NSSplitViewItem
+      def self.with: (OrderForm form, Hash[String, untyped] rooms) -> Inspector
+      def set_up: (OrderForm form, Hash[String, untyped] rooms) -> void
+      def load_view: () -> void
+      def stand_beside: (String name) -> void
+    end
+
+    class ShowpieceSheet
+      @portrait: CakePortrait
+      attr_reader filling: [Controllers::ShowpieceForm, ViewModels::ShowpieceForm, { flavors: [Controllers::Names, ViewModels::Names] }]
+      def form: () -> ViewModels::ShowpieceForm
+      attr_reader sheet: Sheet
+      attr_reader name: TextField
+      attr_reader fields: CakeFields
+      def initialize: ([Controllers::ShowpieceForm, ViewModels::ShowpieceForm, { flavors: [Controllers::Names, ViewModels::Names] }] filling) { (String) -> void } -> void
+      def open_on: (untyped window) -> void
+      private def show: () -> void
+      private def write_down: () { (String) -> void } -> void
+    end
+
+    class OvenDials
+      attr_reader view: Step::NSView
+      attr_reader fields: Hash[String, Entry]
+      def initialize: (Controllers::Oven controller, ViewModels::OvenRoom shown) -> void
+      def refresh: (?enabled: bool) -> void
+      private def field: (ViewModels::OvenDial dial, Integer place) -> Entry
+      private def type: (Integer place, String text) -> void
+      @controller: Controllers::Oven
+      @shown: ViewModels::OvenRoom
+    end
+
+    class IngredientSheet
+      PACKAGES: Integer
+      @controller: Controllers::IngredientForm
+      @ingredient: ViewModels::IngredientForm
+      @names: [Controllers::Names, ViewModels::Names]
+      attr_reader sheet: Sheet
+      attr_reader name: TextField
+      attr_reader unit: TextField
+      attr_reader place: TextField
+      attr_reader room: NumberField
+      attr_reader packages: Array[PackageRow]
+      attr_reader contains: Picks
+      attr_reader harmless: Step::NSButton
+      def initialize: ([Controllers::IngredientForm, ViewModels::IngredientForm, { contains: [Controllers::Names, ViewModels::Names] }] filling) -> void
+      def open_on: (untyped window) -> void
+      private def text: (String value, String example, ?points width) ?{ () -> void } -> TextField
+      private def form: () -> Step::NSView
+      private def show: () -> void
+      private def read: () -> void
+      private def write_down: () -> void
+    end
+
+    class PackageRow
+      attr_reader view: Step::NSView
+      attr_reader one: TextField
+      attr_reader several: TextField
+      attr_reader holds: NumberField
+      def initialize: (ViewModels::PackageLine? line) { () -> void } -> void
+      def read: () -> Hash[Symbol, String]
+    end
+
+    LETTERS: Letters
+
+    class CakePortrait < Step::NSView
+      @cake: ViewModels::Cake?
+      attr_reader cake: untyped
+      attr_accessor foot: Integer?
+      def cake=: (ViewModels::Cake? cake) -> void
+      def init_with_frame: (untyped frame) -> untyped
+      def flipped?: () -> bool
+      def draw_rect: (untyped) -> void
+      private def drawing: () -> ViewModels::CakeDrawing
+      private def letters_origin: () -> Step::CGPoint
+      private def letters: () -> untyped
+    end
+
+    class CakeView < CakePortrait
+      INCH: Integer
+      @subject: _Subject
+      @typed: String?
+      @indicator: Step::NSTextInsertionIndicator
+      def self.showing: (_Subject subject) -> CakeView
+      def set_up: (_Subject subject) -> void
+      def accepts_first_responder: () -> bool
+      def mouse_down: (untyped) -> void
+      def become_first_responder: () -> untyped
+      def resign_first_responder: () -> untyped
+      def key_down: (Step::NSEvent event) -> void
+      def insert_text: (untyped text) -> void
+      def delete_backward: (untyped) -> void
+      def insert_newline: (untyped) -> void
+      def cancel_operation: (untyped) -> void
+      def dragging_entered: (untyped) -> Integer
+      def perform_drag_operation: (untyped dragging) -> bool
+      def fit: () -> void
+      def zoom: (Float factor) -> void
+      private def magnify: (Float magnification) -> void
+      private def enclosing_scroll_view: () -> untyped
+      private def show: () -> void
+      private def saying: (String text) -> ViewModels::Cake?
+      private def type: (String? text) -> void
+    end
+
+    class Centered < Step::NSClipView
+      def set_frame_size: (untyped size) -> void
+      def constrain_bounds_rect: (untyped proposed) -> untyped
+    end
+
+    module CakeScroll
+      UNIT: String
+      def self.beside: (CakeView cake, OrderForm form, ?foot: Step::NSView?) -> Step::NSSplitViewController
+      def self.around: (CakeView cake) -> Step::NSScrollView
+    end
+
+    # What a tab of the form has.
+    interface _Fields
+      def view: () -> Step::NSView
+      def show: ((ViewModels::OrderForm | ViewModels::Draft | nil) form) -> void
+    end
+
+    class OrderForm < Step::NSViewController
+      def unseen: () -> Array[^() -> untyped]
+      def first_parts: () -> Array[^() -> untyped]
+      WIDTH: Integer
+      @subject: _Subject
+      @heading: Step::NSTextField
+      @warnings: Step::NSStackView
+      @payment: Step::NSTextField
+      @taken: Step::NSTextField
+      @next: Step::NSButton
+      @why_not: Step::NSTextField
+      private def show_why_not: (ViewModels::Order? order) -> void
+      attr_reader tabs: Step::NSTabViewController
+      PARTS: Hash[Symbol, untyped]
+      @parts: Hash[Symbol, untyped]
+      def fields: (Symbol name) -> untyped
+      def self.new: (_Subject subject) -> instance
+      def initialize: (_Subject subject) -> void
+      def load_view: () -> void
+      def refresh: () -> void
+      def focus: () -> void
+      def show_page: (String title) -> void
+      def show_fonts: (untyped sender) -> void
+      private def show_taker: (String name) -> void
+      private def show_next: (ViewModels::Order? order) -> void
+      private def show_warnings: (Array[String] warnings) -> void
+      @told: [String?, Array[String]]?
+      private def tell_more: (String? order, Array[String] warnings) -> void
+      def wait_for: (Array[String] warnings, String why) -> void
+      private def announce: (Array[String] words) -> void
+      private def tab_view: () -> Turned
+      @waiting: Array[String]?
+      private def show_tab: (?untyped form) -> void
+    end
+
+    class Page < Step::NSViewController
+      attr_writer content: ^() -> Step::NSView
+      def self.titled: (String title) { () -> Step::NSView } -> Page
+      def load_view: () -> void
+    end
+
+    class Turned < Step::NSTabViewController
+      attr_writer turned: ^() -> void
+      def tab_view: (Step::NSTabView tabs, did_select_tab_view_item: Step::NSTabViewItem?) -> void
+    end
+
+    class CakeFields < Step::NSObject
+      @changed: (^() -> void)?
+      @subject: untyped
+      @fields: Array[Field]
+      @piping: Step::NSTextField
+      attr_reader view: Step::NSView
+      def self.new: (_WithCake subject) ?{ () -> void } -> instance
+      def initialize: (_WithCake subject) ?{ () -> void } -> void
+      def show: (untyped form) -> void
+      def change_font: (untyped manager) -> void
+      def show_fonts: (untyped) -> void
+      @flavors: Picks
+      @more_fonts: Step::NSButton
+      @message: MessageField
+      def filling: () -> untyped
+      def sizes?: (String text) -> bool?
+      private def font: (String name) -> untyped
+      private def grid: () -> Step::NSGridView
+      private def field: (Step::NSControl control, change: ^(untyped, untyped) -> void, show: ^(untyped, untyped) -> void) -> Field
+      private def tiers: () -> Field
+      private def stepper: () -> Field
+      private def sizes: () -> Field
+      private def shape: () -> Field
+      attr_reader sheet: FlavorSheet
+      private def add_flavor: (String name) -> void
+      private def flavors: () -> Picks
+      private def icing: () -> Field
+      private def message: () -> Field
+      private def fonts: () -> Field
+      private def piping: () -> Field
+    end
+
+    class DateField < Step::NSDatePicker
+      def accessibility_children: () -> untyped
+    end
+
+    class PhotoWell < Step::NSImageView
+      @dropped: ^(String) -> void
+      def self.dropping: () { (String) -> void } -> PhotoWell
+      def set_up: (^(String) -> void dropped) -> void
+      def dragging_entered: (untyped dragging) -> Integer
+      def perform_drag_operation: (untyped dragging) -> bool
+      private def photo: (untyped dragging) -> untyped
+    end
+
+    class PhotoFields < Step::NSObject
+      @subject: _Subject
+      @well: PhotoWell
+      @choose: Step::NSPopUpButton
+      @remove: Step::NSButton
+      @bar: Step::NSProgressIndicator
+      @coming: Step::NSStackView
+      @trouble: Step::NSTextField
+      attr_reader view: Step::NSStackView
+      def self.new: (_Subject subject) -> instance
+      def initialize: (_Subject subject) -> void
+      def show: ((ViewModels::OrderForm | ViewModels::Draft | nil) form) -> void
+      def take: (String? path) -> void
+      def choose_from_library: (untyped) -> void
+      def choose_file: (untyped) -> void
+      def remove_photo: (untyped) -> void
+      def stop_photo: (untyped) -> void
+      private def well: () -> PhotoWell
+      private def chooser: () -> Step::NSPopUpButton
+      private def bar: () -> Step::NSProgressIndicator
+      private def show_coming: (untyped chosen) -> void
+    end
+
+    class PhotoChoices < Step::NSObject
+      @fields: untyped
+      def self.new: (PhotoFields fields) -> instance
+      def initialize: (PhotoFields fields) -> void
+      def choose_from_library: (untyped sender) -> void
+      def choose_file: (untyped sender) -> void
+    end
+
+    class Regulars < Step::NSObject
+      @names: ^() -> Array[String]
+      def self.new: () { () -> Array[String] } -> instance
+      def initialize: () { () -> Array[String] } -> void
+      def offer_in: (Step::NSComboBox box) -> void
+      def combo_box_will_pop_up: (untyped notification) -> void
+      def number_of_items_in_combo_box: (untyped) -> Integer
+      def combo_box: (untyped, ?object_value_for_item_at_index: Integer?, ?completed_string: String?, ?index_of_item_with_string_value: String?) -> untyped
+      private def names: () -> Array[String]
+      private def completed: (String typed) -> String?
+    end
+
+    class ContactFields < Step::NSObject
+      @subject: _Subject
+      @ask: untyped
+      @contact: [Controllers::ContactChoice, ViewModels::ContactQuestion]?
+      @picker: Step::CNContactPicker
+      attr_reader view: Step::NSButton
+      def self.new: (_Subject subject, ?ask: untyped) -> instance
+      def initialize: (_Subject subject, ?ask: untyped) -> void
+      def show: ((ViewModels::OrderForm | ViewModels::Draft | nil) form) -> void
+      def choose_contact: (untyped) -> void
+      def contact_picker: (untyped picker, did_select_contact: untyped) -> void
+      private def refused?: () -> bool
+      private def tell_where_to_allow: () -> void
+      private def settle: (Controllers::ContactChoice controller, ViewModels::ContactQuestion question) -> void
+    end
+
+    class CustomerFields < Step::NSObject
+      @subject: _Subject
+      @fields: Array[Field]
+      @notes: untyped
+      @typing: Step::NSUndoManager
+      def undo_manager_for_text_view: (untyped) -> Step::NSUndoManager
+      def first_control: () -> Step::NSView
+      attr_reader view: Step::NSView
+      attr_reader photo: PhotoFields
+      @contacts: ContactFields?
+      private def rows: () -> Hash[String, Step::NSView]
+      def self.new: (_Subject subject) -> instance
+      def initialize: (_Subject subject) -> void
+      def show: ((ViewModels::OrderForm | ViewModels::Draft | nil) form) -> void
+      def text_did_end_editing: (untyped) -> void
+      private def field: (Step::NSControl control, change: ^(untyped, untyped) -> void, show: ^(untyped, untyped) -> void) -> Field
+      @allergies: Picks
+      private def name: () -> Field
+      private def phone: () -> Field
+      private def pickup: () -> Field
+      private def notes: () -> Step::NSScrollView
+      private def no_allergies: () -> Field
+    end
+
+    class PaymentChoices < Step::NSObject
+      @fields: untyped
+      def self.new: (PaymentFields fields) -> instance
+      def initialize: (PaymentFields fields) -> void
+      def take_payment: (untyped sender) -> void
+      def give_back: (untyped sender) -> void
+    end
+
+    class PaymentFields < Step::NSObject
+      @subject: _Subject
+      @fields: Array[Field]
+      @lines: Step::NSStackView
+      @bill: Step::NSBox
+      @pay: Step::NSComboButton
+      @fee: Step::NSControl
+      @amount: NumberField
+      @canceled: Step::NSView
+      attr_reader view: Step::NSView
+      def self.new: (_Subject subject) -> instance
+      def initialize: (_Subject subject) -> void
+      def show: ((ViewModels::OrderForm | ViewModels::Draft | nil) form) -> void
+      def take_payment: (untyped) -> void
+      def pay: (untyped sender) -> void
+      def give_back: (untyped) -> void
+      private def with_amount: () { (ViewModels::Order order) -> bool } -> void
+      private def show_payment: (ViewModels::Order? order) -> void
+      private def fee: () -> Field
+      private def dollars: (String says, untyped read) { (untyped, untyped) -> void } -> Field
+      private def pay_button: () -> Step::NSComboButton
+      private def line: (ViewModels::BillLine one) -> Step::NSStackView
+      private def rush: () -> Field
+      private def discount: () -> Field
+    end
+
+    class Orders < Step::NSViewController
+      @desk: Desk
+      @rules_shown: bool
+      attr_reader table: OrderTable
+      @rules: Step::NSPredicateEditor?
+      def rules: () -> Step::NSPredicateEditor
+      attr_reader rule_bar: Step::NSTitlebarAccessoryViewController
+      def self.new: (Desk desk) -> instance
+      def initialize: (Desk desk) -> void
+      def load_view: () -> void
+      def show_rules: (bool shown) -> void
+      def lists?: (String id) -> bool
+      def rules_shown?: () -> bool
+      def search: (untyped) -> void
+      TESTS: Hash[Integer, String]
+      private def rule: (untyped predicate) -> Controllers::rule
+      private def rule_editor: () -> Step::NSPredicateEditor
+      private def templates: () -> Array[untyped]
+      private def template: (Array[String] facts, Array[Integer] operators, ?right: untyped, ?values: Array[untyped]?, ?options: Integer) -> untyped
+      private def name_choices: (untyped template) -> void
+    end
+
+    class PlaceCell < Step::NSTableCellView
+      @count: Step::NSTextField
+      @shown: [String, String, Integer, String]?
+      def show: (String name, String symbol, Integer count, String spoken) -> void
+      def text_field: () -> untyped
+      def image_view: () -> untyped
+      private def set_up: () -> void
+    end
+
+    class Sidebar < Step::NSViewController
+      SECTIONS: Hash[String, Hash[String, String]]
+      ROOMS: Array[String]
+      @desk: Desk
+      @chosen: ^(String) -> void
+      attr_reader outline: Step::NSOutlineView
+      @office: Office
+      def self.new: (Desk desk, Office office) { (String) -> void } -> instance
+      def initialize: (Desk desk, Office office) { (String) -> void } -> void
+      def load_view: () -> void
+      def choose: (String name) -> void
+      def outline_view: (untyped outline, ?number_of_children_of_item: untyped, ?child: untyped, ?of_item: untyped, ?is_item_expandable: untyped, ?view_for_table_column: untyped, ?item: untyped, ?is_group_item: untyped, ?should_select_item: untyped, ?validate_drop: untyped, ?proposed_item: untyped, ?proposed_child_index: untyped, ?accept_drop: untyped, ?child_index: untyped) -> untyped
+      def outline_view_selection_did_change: (untyped) -> void
+      private def children: (untyped item) -> Array[String]
+      private def cell: (untyped outline, untyped item) -> untyped
+      @cells: Hash[String, PlaceCell]
+      private def recount: () -> void
+      private def fill: (String name) -> void
+      private def count: (String name) -> [Integer, String]
+      private def drop_on: (untyped item, untyped dragging) -> Integer
+      private def drop: (untyped dragging) -> bool
+      @low_shelves: [Controllers::Pantry, ViewModels::LowShelves]?
+      @baking: [Controllers::Oven, ViewModels::Baking]?
+      private def baking: () -> ViewModels::Baking
+      private def low_shelves: () -> [Integer, String]
+    end
+
+    class DayItem < Step::NSCollectionViewItem
+      @name: Step::NSTextField
+      @tiers: Step::NSTextField
+      @level: Step::NSLevelIndicator
+      @box: Step::NSBox
+      def load_view: () -> void
+      def show: (ViewModels::DayCard day) -> void
+      def set_selected: (untyped selected) -> void
+      def set_highlight_state: (untyped state) -> void
+      private def show_selection: () -> void
+    end
+
+    class Week < Step::NSViewController
+      DAYS: Integer
+      @desk: Desk
+      @controller: Controllers::Plan
+      @shown: ViewModels::DayPlan
+      private def look: () -> void
+      @first: Date
+      @title: Step::NSTextField
+      attr_reader table: OrderTable
+      attr_reader days: Step::NSCollectionView
+      def self.new: (Desk desk) -> instance
+      def initialize: (Desk desk) -> void
+      def load_view: () -> void
+      def go: (untyped sender) -> void
+      def collection_view: (untyped collection, ?number_of_items_in_section: untyped, ?item_for_represented_object_at_index_path: untyped, ?did_select_items_at_index_paths: untyped, ?validate_drop: untyped, ?proposed_index_path: untyped, ?accept_drop: untyped, ?index_path: untyped, ?drop_operation: untyped) -> untyped
+      def lists?: (String id) -> bool
+      private def task_columns: () -> Array[Column]
+      private def day_strip: () -> Step::NSCollectionView
+      private def way: () -> Step::NSSegmentedControl
+      private def drop_on: (untyped _path, untyped dragging, untyped operation) -> Integer
+      private def drop: (String? id, Date date) -> bool
+      private def choose: (Date date) -> void
+      private def refresh: () -> void
+    end
+
+    class Meter < Step::NSLevelIndicator
+      def hit_test: (untyped point) -> nil
+      def accepts_first_responder: () -> bool
+    end
+
+    class OvenRoom < Step::NSViewController
+      @desk: Desk
+      @controller: Controllers::Oven
+      @shown: ViewModels::OvenRoom
+      @clock: Step::NSTextField
+      @next: Step::NSButton
+      attr_reader program: OvenDials
+      def lists?: (String id) -> bool
+      attr_reader baking: OrderTable
+      attr_reader waiting: OrderTable
+      def self.new: (Desk desk) { (String id) -> void } -> instance
+      def initialize: (Desk desk) { (String id) -> void } -> void
+      @put_in: ^(String id) -> void
+      def load_view: () -> void
+      private def oven_columns: () -> Array[Column]
+      private def bar: (Float progress) -> Step::NSProgressIndicator
+      private def refresh: (Symbol what) -> void
+    end
+
+    class TimerPanel < Step::NSObject
+      @controller: Controllers::Oven
+      @shown: ViewModels::Baking
+      @spinner: Step::NSProgressIndicator
+      @text: Step::NSTextField
+      attr_reader panel: Step::NSPanel
+      alias window panel
+      def self.new: (Desk desk) -> instance
+      def initialize: (Desk desk) -> void
+      def options_changed: (Step::NSNotification _notification) -> void
+      def let_go: () -> void
+      private def floating: (Step::NSView content) -> Step::NSPanel
+      private def refresh: () -> void
+      private def spin: () -> void
+    end
+
+    class PantryRoom < Step::NSViewController
+      @desk: Desk
+      @acts: Array[Step::NSButton]
+      attr_reader table: ThingTable
+      @office: Office
+      attr_reader card: Card
+      attr_reader sheet: untyped
+      def self.new: (Desk desk, Office office) -> instance
+      def initialize: (Desk desk, Office office) -> void
+      def load_view: () -> void
+      def put_away_delivery: (untyped) -> void
+      def count_shelf: (untyped) -> void
+      def take_off_lost: (untyped) -> void
+      def new_ingredient: (untyped) -> void
+      def edit_ingredient: (untyped) -> void
+      def drop_ingredient: (untyped) -> void
+      def show_takers: (untyped) -> void
+      def keep_takers: (untyped) -> void
+      def validate_user_interface_item: (untyped item) -> bool
+      @controller: Controllers::Pantry
+      @shown: ViewModels::PantryRoom
+      private def look: () -> ViewModels::PantryRoom
+      private def fill_in: (Symbol way) -> void
+      private def open_sheet: (untyped sheet) -> void
+      private def columns: () -> Array[Column]
+      private def level: (ViewModels::ShelfRow shelf) -> Drawn
+      private def meter: (ViewModels::ShelfRow shelf) -> Step::NSLevelIndicator
+      private def left: (ViewModels::ShelfRow shelf) -> (String | Drawn)
+    end
+
+    class CakeStage < Step::NSView
+      KEYS: Hash[String, Symbol]
+      attr_writer heard: ^(Symbol) -> void
+      def accepts_first_responder: () -> bool
+      def key_down: (untyped event) -> void
+    end
+
+    class CounterView < Step::NSView
+      attr_accessor foot: Integer
+      attr_writer scenery: ViewModels::_PresentsCounter
+      def flipped?: () -> bool
+      def draw_rect: (untyped) -> void
+    end
+
+    class OneCake < Step::NSObject
+      BUTTONS: Integer
+      attr_reader view: CakeStage
+      attr_reader pages: SwipedPages
+      def self.new: (Showpieces showpieces, ViewModels::_PresentsCounter scenery) -> instance
+      def initialize: (Showpieces showpieces, ViewModels::_PresentsCounter scenery) -> void
+      @order: Step::NSButton
+      def allow: (Showpieces showpieces) -> void
+      def cakes=: (Array[ViewModels::Cake] cakes) -> void
+      def index: () -> Integer
+      def show: (Integer index) -> void
+      def back: (untyped) -> void
+      def forward: (untyped) -> void
+      private def buttons: (Showpieces showpieces) -> Step::NSView
+      private def put_at_foot: (Step::NSView container) -> void
+    end
+
+    class ShowpieceItem < Step::NSCollectionViewItem
+      @name: Step::NSTextField
+      attr_reader portrait: CakePortrait
+      def load_view: () -> void
+      def show: (ViewModels::Showpiece showpiece) -> void
+      def set_selected: (bool selected) -> void
+      def mouse_down: (untyped event) -> void
+    end
+
+    class Showpieces < Step::NSViewController
+      @desk: Desk
+      @office: Office
+      @all: Step::NSView
+      @nothing: Nothing
+      @controller: Controllers::Showpieces
+      @shown: ViewModels::ShowpiecesList
+      private def look: () -> ViewModels::ShowpiecesList
+      attr_reader card: Card
+      attr_reader sheet: ShowpieceSheet
+      attr_reader ideas: Array[ViewModels::Showpiece]
+      attr_reader collection: Step::NSCollectionView
+      attr_reader one: OneCake
+      def self.new: (Desk desk, Office office) -> instance
+      def initialize: (Desk desk, Office office) -> void
+      def load_view: () -> void
+      def collection_view: (untyped collection, ?number_of_items_in_section: untyped, ?item_for_represented_object_at_index_path: untyped, ?pasteboard_writer_for_item_at_index_path: untyped, ?did_select_items_at_index_paths: untyped, ?did_deselect_items_at_index_paths: untyped) -> untyped
+      def idea: () -> ViewModels::Showpiece?
+      def new_showpiece: (untyped) -> void
+      def edit_showpiece: (untyped) -> void
+      def drop_showpiece: (untyped) -> void
+      def fill_in: (?String? id, ?like: String?) -> void
+      def show_card: () -> void
+      def validate_user_interface_item: (untyped item) -> bool
+      def choose: (String id) -> void
+      private def grid: () -> Step::NSCollectionView
+      private def refresh: () -> void
+      def show_one_cake: (untyped) -> void
+      def show_all_cakes: (untyped) -> void
+      def order_this_cake: (untyped) -> void
+      def show_one: (Integer index) -> void
+      private def show: (all: bool) -> void
+    end
+
+    class Paper
+      @window: untyped
+      @name: String
+      @text: String
+      @picker: untyped
+      def self.set_up_page: (untyped window) -> void
+      MESSAGE: Float
+      PLAIN: Hash[untyped, untyped]
+      @lines: Array[ViewModels::PrintedLine]
+      def initialize: (untyped window, String name, Array[ViewModels::PrintedLine] lines) -> void
+      def print: () -> void
+      def share: () -> void
+      def export: () -> void
+      def export_pdf: () -> void
+      def write: (untyped path) -> void
+      def write_pdf: (untyped path) -> void
+      private def saving: () { () -> untyped } -> void
+      private def page: () -> Step::NSTextView
+      private def printed: (ViewModels::PrintedLine line) -> untyped
+    end
+
+    module Icon
+      SIDE: Integer
+      MARGIN: Integer
+      def self.image: () -> Step::NSImage
+      self.@presenter: Presenters::IconPresenter
+      def self.presenter: () -> Presenters::IconPresenter
+      def self.presenter=: (Presenters::IconPresenter presenter) -> void
+    end
+
+    class Settings < Step::NSObject
+      @desk: Desk
+      @controller: Controllers::Settings
+      @settings: ViewModels::Settings
+      @status_item: StatusItem
+      @entries: Array[Entry]
+      @why_not: Hash[Step::NSTextField, String]
+      private def says: (String text) -> Step::NSTextField
+      @place: String?
+      @window: Step::NSWindow
+      @tabs: Panes
+      @reminders: RemindersPane
+      @calendar: CalendarPane?
+      @missing: Array[^() -> untyped]
+      def parts: () -> Array[^() -> untyped]
+      def window: () -> Step::NSWindow
+      def tabs: () -> Panes
+      def reminders: () -> RemindersPane
+      def calendar: () -> CalendarPane?
+      private def make_next: () -> void
+      private def add_notices: () -> void
+      private def add_sharing: (Controllers::sharing_at_hand share, untyped ask, HelpWindow? help) -> void
+      private def add_people: (Controllers::people_at_hand people, Controllers::sharing_at_hand share, untyped target, HelpWindow? help) -> void
+      private def make_window: () -> void
+      @sharing: SharingPane?
+      @people: PeoplePane?
+      def self.new: (Desk desk, StatusItem status_item, ?String? place, ?share: Controllers::sharing_at_hand?, ?ask: untyped, ?people: Controllers::people_at_hand?, ?target: untyped, ?help: HelpWindow?) -> instance
+      def initialize: (Desk desk, StatusItem status_item, ?String? place, ?share: Controllers::sharing_at_hand?, ?ask: untyped, ?people: Controllers::people_at_hand?, ?target: untyped, ?help: HelpWindow?) -> void
+      def show: (untyped sender, ?String? title) -> void
+      def window_will_return_undo_manager: (untyped) -> Step::NSUndoManager
+      def window_will_close: (untyped) -> void
+      def show_in_menu_bar: (untyped sender) -> void
+      def show_in_search: (untyped sender) -> void
+      private def search_switch: (ViewModels::SystemSearch search) -> Step::NSSwitch
+      def show_in_finder: (untyped sender) -> void
+      private def refresh: () -> void
+      private def bakery: () -> Step::NSView
+      private def prices: () -> Step::NSView
+      private def office: () -> Step::NSView
+      private def entry: [C < Step::NSControl] (C control, show: ^(untyped) -> void) { (C) -> void } -> C
+      private def look: () -> ViewModels::Settings
+      private def value_of: (Symbol name) -> untyped
+      private def number: (Symbol name, Integer width, String says) -> NumberField
+      private def steps: (ViewModels::Setting setting) -> Step::NSStackView
+      private def kept_in: (String place) -> Step::NSView
+    end
+
+    # Hands the event of a pickup to the Mac's calendar app.
+    class PickupFile
+      @open: ^(String) -> boolish
+      @folder: String
+      def initialize: (?open: ^(String) -> boolish, ?folder: String) -> void
+      def hand_over: (ViewModels::CalendarEntry entry) -> boolish
+    end
+
+    class Pane < Step::NSViewController
+    end
+
+    class Panes < Step::NSTabViewController
+      @shown: bool
+      attr_accessor memory: _Memory
+      def self.remembered: (_Memory memory) -> instance
+      def add_pane: (String title, String symbol, Step::NSView view) -> void
+      def show_pane: (String title) -> void
+      def show_last: () -> void
+      def fit: () -> void
+      def tab_view: (untyped tabs, did_select_tab_view_item: untyped) -> void
+    end
+
+    class PiecesWindow
+      class Piece < Data
+        attr_reader id: String
+        attr_reader place: String
+        attr_reader file: String
+        def self.new: (String id, String place, String file) -> instance
+      end
+
+      attr_reader window: Step::NSWindow
+      attr_reader table: ThingTable
+      def initialize: () -> void
+      private def columns: () -> Array[Column]
+    end
+
+    class StatusItem < Step::NSObject
+      @desk: Desk
+      attr_reader item: untyped
+      @chosen: ^(String) -> void
+      @words: Array[[String, String, String]]?
+      @controller: Controllers::NextPickups
+      @shown: ViewModels::NextPickups
+      def self.new: (Desk desk) { (String) -> void } -> instance
+      def initialize: (Desk desk) { (String) -> void } -> void
+      def shown=: (bool shown) -> void
+      def remove: () -> void
+      def choose: (untyped sender) -> void
+      private def refresh: () -> void
+    end
+
+    class Parts < Step::NSSplitViewController
+      @room: ^() -> untyped
+      attr_writer room: ^() -> untyped
+      def self.leading_to: () { () -> untyped } -> instance
+      def supplemental_target_for_action: (untyped action, sender: untyped) -> untyped
+    end
+
+    class Total
+      @desk: Desk
+      @text: Step::NSTextField
+      attr_reader bar: Step::NSSplitViewItemAccessoryViewController
+      def initialize: (Desk desk) -> void
+      private def refresh: () -> void
+    end
+
+    class Toolbar < Step::NSObject
+      SPACE: untyped
+      @items: Array[untyped]
+      @more: Array[String]
+      @desk: untyped
+      @split: untyped
+      @shared: ^() -> String?
+      @together: Together?
+      attr_reader bar: Step::NSToolbar
+      def self.new: (Step::NSToolbar bar, Array[untyped] items, ?more: Array[String], ?desk: Desk?, ?split: untyped, ?together: Together?) { () -> String? } -> instance
+      def initialize: (Step::NSToolbar bar, Array[untyped] items, ?more: Array[String], ?desk: Desk?, ?split: untyped, ?together: Together?) { () -> String? } -> void
+      def toolbar_default_item_identifiers: (untyped) -> Array[untyped]
+      def toolbar_allowed_item_identifiers: (untyped) -> Array[untyped]
+      def toolbar: (untyped, item_for_item_identifier: String, will_be_inserted_into_toolbar: bool) -> untyped
+      def begin_search: () -> void
+      @searching: (^() -> void)?
+      def when_searching: () { () -> void } -> void
+      @searched: (^() -> void)?
+      def when_searched: () { () -> void } -> void
+      def control: (untyped, text_view: untyped, do_command_by_selector: String) -> bool
+      def search_for: (String text) -> void
+      private def find: (String text) -> void
+      def control_text_did_change: (untyped notification) -> void
+      def items_for_sharing_service_picker_toolbar_item: (untyped) -> Array[String]
+      private def button: (String name, String label, String symbol, String action) -> untyped
+      private def name_item: (untyped item, String label) -> void
+      private def more: () -> untyped
+      private def zoom: () -> untyped
+      private def share: () -> untyped
+      private def search_field: () -> Step::NSSearchField
+      private def search: () -> untyped
+      private def separator: () -> untyped
+    end
+
+    class OrderCommands < Step::NSObject
+      FOR_AN_ORDER: Array[String]
+      FOR_A_PAPER: Array[String]
+      @desk: Desk
+      @office: Office
+      attr_reader window: untyped
+      def self.new: (Desk desk, Office office) -> instance
+      def initialize: (Desk desk, Office office) -> void
+      # Each window has these.
+      def at_hand: () -> [Controllers::Order, ViewModels::Order]?
+      def order: () -> ViewModels::Order?
+      def paper: () -> Paper?
+      def form: () -> OrderForm
+      def window_will_return_undo_manager: (untyped) -> Step::NSUndoManager
+      def open_order: (untyped) -> void
+      def advance_order: (untyped) -> void
+      def toggle_paid: (untyped) -> void
+      OF_A_CAKE: Hash[String, String]
+      def take_cake_out: (untyped) -> void
+      def bake_five_more: (untyped) -> void
+      def bake_ten_more: (untyped) -> void
+      private def say_of_cake: (String action) -> void
+      def order_one_like_this: (untyped) -> void
+      def add_to_showpieces: (untyped) -> void
+      def add_to_calendar: (untyped) -> void
+      def cancel_order: (untyped) -> void
+      def delete: (untyped sender) -> void
+      def show_fonts: (untyped sender) -> void
+      def show_order_page: (untyped sender) -> void
+      def print_paper: (untyped) -> void
+      def export_paper: (untyped) -> void
+      def export_pdf: (untyped) -> void
+      def share_paper: (untyped) -> void
+      def set_up_page: (untyped) -> void
+      def validate_menu_item: (untyped item) -> bool
+      def validate_toolbar_item: (untyped item) -> bool
+      private def act: () { (Controllers::Order controller, ViewModels::Order order) -> void } -> void
+      private def pickup_event: () -> ViewModels::PickupEvent?
+      private def ticket: () -> ViewModels::Ticket?
+      private def ticket_paper: () -> Paper?
+      private def possible?: (String action) -> bool
+      private def move_on: () -> String
+    end
+
+    class TakerCommands < OrderCommands
+      ANSWERS: Array[String]
+      @takers: Takers
+      def self.new: (Desk desk, Office office, Takers takers) -> instance
+      def initialize: (Desk desk, Office office, Takers takers) -> void
+      def window_will_close: (untyped) -> void
+      def undo: (untyped) -> void
+      def redo: (untyped) -> void
+      private def history: () -> Step::NSUndoManager
+    end
+
+    class OrderWindow < OrderCommands
+      ITEMS: Array[untyped]
+      @subject: OneOrder
+      @toolbar: Toolbar
+      def parts: () -> Array[^() -> untyped]
+      def window: () -> untyped
+      private def make_window: () -> untyped
+      attr_reader form: OrderForm
+      attr_reader cake: CakeView
+      def self.new: (Desk desk, Office office, ?String? id) -> instance
+      def initialize: (Desk desk, Office office, ?String? id) -> void
+      def show: (String id) -> self
+      def id: () -> String?
+      def zoom_in: (untyped) -> void
+      def zoom_out: (untyped) -> void
+      def zoom_to_fit: (untyped) -> void
+      def window_will_close: (untyped) -> void
+      private def refresh: () -> void
+    end
+
+    class NewOrderWindow < Step::NSObject
+      @office: Office
+      @take: Step::NSButton
+      @needs: Step::NSTextField
+      private def ask_for_name: () -> void
+      @window: untyped
+      def parts: () -> Array[^() -> untyped]
+      def window: () -> untyped
+      private def make_window: () -> untyped
+      @drafting: Drafting
+      def draft: () -> ViewModels::Draft
+      def fill_in: (**untyped begun) -> self
+      attr_reader form: OrderForm
+      attr_reader cake: CakeView
+      def self.new: (Office office, Drafting drafting) -> instance
+      def initialize: (Office office, Drafting drafting) -> void
+      def window_will_return_undo_manager: (untyped) -> Step::NSUndoManager
+      def advance_order: (untyped) -> void
+      def show_order_page: (untyped sender) -> void
+      def leave: (untyped sender) -> void
+      def show_fonts: (untyped sender) -> void
+      def zoom_in: (untyped) -> void
+      def zoom_out: (untyped) -> void
+      def zoom_to_fit: (untyped) -> void
+      def window_should_close: (untyped) -> bool
+      def window_will_close: (untyped) -> void
+      def validate_menu_item: (untyped item) -> bool
+      private def finish_typing: () -> Array[String]
+      private def ask: (Array[String] warnings) -> void
+      private def refresh: () -> void
+    end
+
+    class MainWindow < OrderCommands
+      def unseen: () -> Array[^() -> untyped]
+      private def put_together: (Step::NSViewController room) -> void
+      ITEMS: Array[untyped]
+      @total: Total
+      @toolbar: Toolbar
+      @entered: String
+      @floor: Step::NSTabViewController
+      attr_reader sidebar: Sidebar
+      attr_reader rooms: Hash[String, untyped]
+      attr_reader form: OrderForm
+      attr_reader inspector: Inspector
+      def show_order: (String id) -> void
+      def show_taken: (String id) -> void
+      def begin_in_list: () -> void
+      def look_for: (String text) -> void
+      def go_to: (String name) -> void
+      def go_to_room: (untyped sender) -> void
+      def room: (String name) -> untyped
+      def find_orders: (untyped) -> void
+      def find_by_rules: (untyped) -> void
+      def end_search: (untyped) -> void
+      private def go_to_orders: () -> void
+      private def paper_text: () -> String?
+      private def sheet: () -> ViewModels::PlanSheet
+      private def split: () -> Step::NSSplitViewController
+      private def floor: () -> Step::NSTabViewController
+      private def enter: (String name) -> void
+    end
+
+    class Ahead
+      QUIET: Float
+      BETWEEN: Float
+      def self.quiet?: () -> bool
+      @first: Array[^() -> untyped]
+      @once: Array[^() -> untyped]
+      @begun: Symbol?
+      @parts: Array[^() -> untyped]
+      @quiet: ^() -> bool
+      @makes: Hash[Symbol, ^() -> untyped]
+      @ready: Hash[Symbol, untyped]
+      @timer: untyped
+      def initialize: (Hash[Symbol, ^() -> untyped] makes, ?first: Array[^() -> untyped], ?once: Array[^() -> untyped], ?quiet: untyped) -> void
+      def take: (Symbol kind) ?{ () -> untyped } -> untyped
+      def get_ready: () -> void
+      def let_go: () -> void
+      private def make_one: () -> bool
+      private def next_part: () -> (^() -> untyped)?
+      private def begin_another: () -> void
+    end
+
+    class Office < Step::NSObject
+      def go_on_with: (untyped activity) -> bool
+      def show_result: (String kind, String id) -> void
+      def say_not_here: (?ViewModels::Notice notice) -> untyped
+      private def listen_to_the_search: () -> void
+      @ahead: Ahead
+      NAME: String
+      LOADS: Array[^() -> untyped]
+      MINUTE: Float
+      @clock: untyped
+      attr_reader desk: Desk
+      attr_reader main_window: MainWindow
+      attr_reader order_windows: Array[OrderWindow]
+      @settings: Settings?
+      def settings: () -> Settings
+      @timer_panel: TimerPanel?
+      def timer_panel: () -> TimerPanel
+      def timer_shown?: () -> bool
+      @due_panel: DuePanel?
+      def due_panel: () -> DuePanel
+      attr_reader status_item: StatusItem
+      @safekeeping: Safekeeping?
+      @ask: untyped
+      def self.dress: (Step::NSApplication app, ?pieces: bool, ?help: HelpWindow?) -> void
+      @pieces_window: PiecesWindow?
+      def show_pieces: (untyped sender) -> void
+      def show_sharing: (untyped sender) -> void
+      private def shelf?: (String id) -> bool
+      def share: () -> Controllers::sharing_at_hand?
+      def together: () -> Together?
+      @inviting: Inviting?
+      def places: () -> Array[ViewModels::Place]
+      def application: (untyped, ?did_receive_remote_notification: untyped, ?user_did_accept_cloud_kit_share_with_metadata: untyped, ?open_ur_ls: untyped, ?continue_user_activity: untyped, ?restoration_handler: untyped) -> untyped
+      def follow: (untyped urls) -> void
+      def accept: (untyped invitation) -> void
+      def go_to_bakery: (untyped sender) -> void
+      def invite_people: (untyped sender) -> void
+      def leave_bakery: (untyped sender) -> void
+      def show_people: (untyped sender) -> void
+      private def soon: () { () -> void } -> void
+      private def open_another: () -> void
+      def application_did_become_active: (untyped) -> void
+      def go_to_room: (untyped sender) -> void
+      def find_orders: (untyped sender) -> void
+      def find_by_rules: (untyped sender) -> void
+      private def in_main_window: () { () -> void } -> void
+      attr_reader new_orders: Array[NewOrderWindow]
+      def fill_in: (**untyped parts) -> void
+      def missing_for_draft: (**untyped begun) -> ViewModels::Nothing?
+      def ask_for_flavor: (ViewModels::Nothing missing) { () -> void } -> void
+      def forget: (String customer) -> void
+      private def draft_to_lose?: () -> bool
+      def show: () -> void
+      private def move_in: (House house, untyped history) -> void
+      private def leave: (untyped window) -> void
+      def remember_windows: () -> void
+      attr_reader takers: Array[Takers]
+      def takers_of: (String id) -> Takers
+      private def open_again: () -> void
+      def application_should_terminate: (untyped) -> Integer
+      def self.new: (House house, UndoHistory history, _Memory memory, ?safekeeping: Safekeeping?, ?ask: untyped) -> instance
+      def initialize: (House house, UndoHistory history, _Memory memory, ?safekeeping: Safekeeping?, ?ask: untyped) -> void
+      def make_copy: (untyped sender) -> void
+      def bring_back_copy: (untyped sender) -> void
+      def delete_sample: (untyped sender) -> void
+      @pickup_file: untyped
+      attr_writer pickup_file: untyped
+      def add_to_calendar: (ViewModels::CalendarEntry entry) -> void
+      def set_up: () -> void
+      def application_did_finish_launching: (untyped) -> void
+      def application_should_handle_reopen: (untyped, has_visible_windows: bool) -> bool
+      def application_dock_menu: (untyped) -> Step::NSMenu
+      def application_supports_secure_restorable_state: (untyped) -> bool
+      def open_window: (String id) -> void
+      def closed: (OrderWindow | NewOrderWindow | Takers window) -> void
+      def new_order: (untyped) -> void
+      def new_order_on_day: (untyped) -> void
+      def advance: (String id) -> void
+      private def nothing_of: (([Controllers::Reminders, ViewModels::Reminders] | [Controllers::SystemSearch, ViewModels::SystemSearch]) pair) -> ViewModels::Notice
+      private def ask_about_order: (Controllers::MovingOn controller, ViewModels::OrderQuestion question) -> void
+      def put_next_cake_in: (untyped) -> void
+      def order_showpiece: (String id) -> void
+      def show_off: (String order) -> void
+      def put_back_beginnings: (untyped) -> void
+      def show_settings: (untyped sender) -> void
+      def show_timer: (untyped sender) -> void
+      def show_about: (untyped) -> void
+      def validate_menu_item: (untyped item) -> bool
+      def validate_toolbar_item: (untyped item) -> bool
+      def put_in: (String id) -> void
+    end
+
+    class Opening < Step::NSObject
+      @activity: untyped
+      private def collect_again: () -> void
+      @safekeeping: Safekeeping
+      @memory: _Memory
+      @pieces: bool
+      def self.new: (Safekeeping safekeeping, _Memory memory, ?pieces: bool) -> instance
+      def initialize: (Safekeeping safekeeping, _Memory memory, ?pieces: bool) -> void
+      @links: untyped
+      def application: (untyped, ?user_did_accept_cloud_kit_share_with_metadata: untyped, ?open_ur_ls: untyped, ?continue_user_activity: untyped, ?restoration_handler: untyped) -> untyped
+      def application_did_finish_launching: (untyped notification) -> void
+      private def open: (untyped app, untyped notification) -> void
+      private def say_so: (ViewModels::Notice notice) -> Step::NSWindow
+    end
+
+    class SwipedPages < Step::NSObject
+      @pages: Step::NSPageController
+      @turned: ^() -> void
+      attr_reader cakes: Array[ViewModels::Cake]
+      def cakes=: (Array[ViewModels::Cake] cakes) -> void
+      def self.new: (foot: Integer) { () -> void } -> instance
+      @foot: Integer
+      def view: () -> Step::NSView
+      def index: () -> Integer
+      def index=: (Integer index) -> void
+      def initialize: (foot: Integer) { () -> void } -> void
+      def page_controller: (untyped, ?identifier_for_object: untyped, ?view_controller_for_identifier: untyped, ?prepare_view_controller: untyped, ?with_object: untyped) -> untyped
+      def page_controller_did_end_live_transition: (untyped pages) -> void
+      private def page: () -> Step::NSViewController
+    end
+
+    class DateColumns < Step::NSBrowser
+      def key_down: (untyped event) -> void
+    end
+
+    class DatesRoom < Step::NSViewController
+      @desk: Desk
+      @controller: Controllers::Dates
+      @shown: ViewModels::DatesColumn
+      private def line: (Array[untyped] path) -> ViewModels::DateLine?
+      @lines: Hash[untyped, Array[ViewModels::DateLine]]
+      attr_reader columns: untyped
+      def self.new: (Desk desk) -> instance
+      def initialize: (Desk desk) -> void
+      def load_view: () -> void
+      def choose: (untyped) -> void
+      def browser: (untyped, ?number_of_children_of_item: untyped, ?child: untyped, ?of_item: untyped, ?is_leaf_item: untyped, ?object_value_for_item: untyped, ?should_size_column: untyped, ?for_user_resize: untyped, ?to_width: untyped, ?did_change_last_column: untyped, ?to_column: untyped) -> untyped
+      WIDTHS: Array[Integer]
+      LISTS: Array[String]
+      private def name_lists: () -> void
+      private def lines: (untyped path) -> Array[ViewModels::DateLine]
+      @nothing: Nothing
+      def lists?: (String id) -> bool
+      private def chosen: () -> String?
+      private def say_nothing: () -> void
+      private def places_of: (Array[untyped] path) -> Array[Integer]
+      private def path_to: (untyped places) -> untyped
+      private def refresh: () -> void
+    end
+  end
+end

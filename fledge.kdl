@@ -1,0 +1,24 @@
+// SPDX-FileCopyrightText: 2026 setdef <kerrick@setdef.com>
+// SPDX-License-Identifier: MIT-0
+
+name "Cakery"
+version "0.1.0"
+kind windowed
+// The settings and the orders of the Mac app are under this name.
+identifier "com.setdef.step.example.bakery.desktop"
+icon "packaging/icon/cakery"
+publisher "setdef"
+copyright "© 2026 setdef"
+description "The book of a bakery that makes custom cakes"
+homepage "https://github.com/setdef/Cakery"
+
+macos {
+    // The oldest that Step runs on.
+    minimum-version "27.0"
+    entitlements "packaging/mac.entitlements"
+    info-plist "packaging/mac.plist"
+}
+
+ios {
+    host "packaging/iphone"
+}

@@ -1,0 +1,53 @@
+/* The help on every device, in the letters and colors that its system has. */
+:root { color-scheme: light dark; }
+
+/* These fonts follow the size of text that somebody chose on an iPhone or iPad. */
+body { font: -apple-system-body; line-height: 1.45; margin: 0; padding: 0 20px 48px; overflow-wrap: break-word; }
+body.mac { font-size: 15px; }
+main { max-width: 42em; margin: 0 auto; }
+/* What has little room for its letters goes by the size of these. */
+main { container-type: inline-size; }
+
+h1, h2, h3 { line-height: 1.2; margin: 1.4em 0 0.4em; }
+h1 { font: -apple-system-title1; font-weight: 700; margin-top: 0.7em; }
+h2 { font: -apple-system-title2; font-weight: 700; }
+h3 { font: -apple-system-headline; }
+.mac h1 { font-size: 26px; }
+.mac h2 { font-size: 20px; }
+.mac h3 { font-size: 16px; }
+
+a { color: -apple-system-blue; }
+li { margin: 0.5em 0; }
+ol, ul { padding-left: 1.6em; }
+
+img { display: block; width: auto; height: auto; max-width: 100%; max-height: 70vh; margin: 1em 0; }
+code { font-family: ui-monospace, monospace; font-size: 0.92em; }
+pre { overflow-x: auto; }
+
+/* A warning. The sign tells it from the text around it, also without its color, and its words say so
+   to whoever hears it. */
+blockquote { position: relative; margin: 1.4em 0; padding: 0.8em 0 0.8em 2em; border: solid -apple-system-separator; border-width: 1px 0; }
+blockquote::before { content: "\26A0\FE0E"; content: "\26A0\FE0E" / ""; position: absolute; left: 0; color: -apple-system-orange; font-size: 1.3em; line-height: 1.1; }
+blockquote > :first-child { margin-top: 0; }
+blockquote > :last-child { margin-bottom: 0; }
+
+.wide { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; }
+th, td { text-align: left; vertical-align: top; padding: 0.5em 1em 0.5em 0; border-bottom: 1px solid -apple-system-separator; }
+
+/* In the largest sizes of text, a line has room for a word or two of each column at best, and the longest
+   words of three columns take up to 18em side by side. So there each row stands by itself, with its cells
+   below each other. */
+@container (max-width: 18em) {
+  .wide { overflow-x: visible; }
+  thead { display: none; }
+  table, tbody, tr, td { display: block; }
+  tr { padding: 0.5em 0; border-bottom: 1px solid -apple-system-separator; }
+  td { padding: 0 0 0.2em; border: 0; }
+  td:empty { display: none; }
+  td:first-child { font-weight: 600; }
+  td[data-head]::before { content: attr(data-head) ": "; color: -apple-system-secondary-label; }
+}
+
+/* Paper is white, also at night. */
+@media print { :root { color-scheme: light; } }

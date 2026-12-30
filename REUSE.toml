@@ -1,0 +1,29 @@
+version = 1
+
+# The copyright and license of every file. Where two tables match a file, only the later one counts.
+#
+# What shows how to use Step is under MIT-0, so that people can copy it without a notice: the parts
+# for Apple's frameworks, their tests, and the setup. Each of these files says so in an SPDX header.
+#
+# The bakery itself, which knows nothing of Step, is offered under either of two licenses: the GNU
+# Affero General Public License, version 3, or a commercial one, by a separate agreement with
+# setdef. Its files have no header.
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 setdef <kerrick@setdef.com>"
+SPDX-License-Identifier = "AGPL-3.0-only OR LicenseRef-Cakery-Commercial"
+
+# What a tool writes can't keep a header.
+[[annotations]]
+path = ["Gemfile.lock", "gemfiles/*.lock", "mise.lock"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 setdef <kerrick@setdef.com>"
+SPDX-License-Identifier = "MIT-0"
+
+# What the authors of age publish for testing, under any of 0BSD, CC0-1.0, and the Unlicense.
+[[annotations]]
+path = "test/age/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2022 The age Authors"
+SPDX-License-Identifier = "0BSD"

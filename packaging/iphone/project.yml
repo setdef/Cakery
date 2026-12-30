@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 setdef <kerrick@setdef.com>
+# SPDX-License-Identifier: MIT-0
+
+# What Cakery adds to Fledge's part of the Xcode project.
+include:
+  - fledge-spec.yml
+options:
+  deploymentTarget:
+    iOS: "26.0"
+targets:
+  @@NAME@@:
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.setdef.step.example.bakery.mobile

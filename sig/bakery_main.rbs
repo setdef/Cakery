@@ -1,0 +1,89 @@
+# What puts the bakery together for its screens. test/crossing_test.rb holds this to the same rules as the controllers: a public method
+# takes plain values, and gives these, view models, or controllers.
+
+module Bakery
+  class House
+    def search: () -> [Controllers::SystemSearch, ViewModels::SystemSearch]
+    attr_reader scenery: ViewModels::_PresentsCounter
+    @records: _Records
+    @acts: _Acts
+    @beginning: BeginBakery
+    @history: _History
+    @keeper: untyped
+    @run_oven: RunOven
+    def settings: () -> [Controllers::Settings, ViewModels::Settings]
+    def sharing: () -> [Controllers::Sharing, ViewModels::Sharing]
+    def reminders: () -> [Controllers::Reminders, ViewModels::Reminders]
+    def pickup_calendar: () -> [Controllers::PickupCalendar, ViewModels::PickupCalendar]
+    @presenters: Presenters::_All
+    def initialize: (_Records records, history: _History, presenters: Presenters::_All, ?keeper: untyped, ?share: ShareBakery?, ?reminders: RemindStaff, ?photos: PhotosOnTheWay, ?pickups: KeepPickups, ?search: KeepSearch) -> void
+    @share: ShareBakery
+    @staff: RemindStaff
+    @pickups: KeepPickups
+    @search: KeepSearch
+    def watch: () { (Symbol) -> void } -> void
+    def there?: (String id) -> bool
+    def at_work: () -> [Controllers::AtWork, ViewModels::AtWork]
+    def forgetting: () -> [Controllers::Forgetting, ViewModels::Forgetting]
+    def order: (String id) -> [Controllers::Order, ViewModels::Order]?
+    def order_page: (String id) -> [Controllers::Looking, ViewModels::OrderPage]?
+    def pickup_event: (String id) -> [Controllers::Looking, ViewModels::PickupEvent]?
+    def photo: (String id) -> [Controllers::Looking, ViewModels::Photo]?
+    def ticket: (String id) -> [Controllers::Looking, ViewModels::Ticket]?
+    def moving_on: (String id) -> [Controllers::MovingOn, ViewModels::OrderQuestion]?
+    def cancellation: (String id) -> [Controllers::Looking, ViewModels::Cancellation]?
+    def form: (String id) -> [Controllers::OrderForm, ViewModels::OrderForm, Controllers::order_parts]?
+    def draft: (?String? id, ?steps: _History?, ?like: String?, ?showpiece: String?, ?customer: String?, ?pickup: Time?) -> [Controllers::Draft, ViewModels::Draft, Controllers::order_parts]
+    def recipe: (?String? id, ?name: String?) -> [Controllers::RecipeForm, ViewModels::RecipeForm, { contains: [Controllers::Names, ViewModels::Names] }]
+    def ingredient: (?String? id) -> [Controllers::IngredientForm, ViewModels::IngredientForm, { contains: [Controllers::Names, ViewModels::Names] }]
+    def showpiece: (?String? id, ?like: String?) -> [Controllers::ShowpieceForm, ViewModels::ShowpieceForm, { flavors: [Controllers::Names, ViewModels::Names] }]
+    @coming: ^() -> bool
+    @plan_day: PlanDay
+    # Each a controller, and the view model that it has the presenter load.
+    def book: (?String part) -> [Controllers::OrderBook, ViewModels::OrderBook]
+    def order_search: (?String part, ?most: Integer) -> [Controllers::OrderSearch, ViewModels::OrderSearch]
+    def next_pickups: () -> [Controllers::NextPickups, ViewModels::NextPickups]
+    def today: () -> [Controllers::Looking, ViewModels::Today]
+    def baking: () -> [Controllers::Oven, ViewModels::Baking]
+    def oven: () -> [Controllers::Oven, ViewModels::OvenRoom]
+    def plan: () -> [Controllers::Plan, ViewModels::DayPlan]
+    def plan_sheet: () -> [Controllers::Looking, ViewModels::PlanSheet]
+    def marks: () -> [Controllers::Looking, ViewModels::Marks]
+    def recipes: () -> [Controllers::Recipes, ViewModels::RecipesList]
+    def customers: () -> [Controllers::Customers, ViewModels::CustomersList]
+    def customer: () -> [Controllers::Customer, ViewModels::CustomerPage]
+    def showpieces: () -> [Controllers::Showpieces, ViewModels::ShowpiecesList]
+    def dates: () -> [Controllers::Dates, ViewModels::DatesColumn]
+    def customer_form: (String id) -> [Controllers::CustomerForm, ViewModels::CustomerForm, { allergies: [Controllers::Names, ViewModels::Names] }]?
+    @customers: KnowCustomers
+    private def at_the_oven: (untyped kind, untyped shown) -> Controllers::Oven
+    # What each app has for the pantry.
+    def pantry: () -> [Controllers::Pantry, (ViewModels::PantryRoom | ViewModels::PantryList)]
+    def low_shelves: () -> [Controllers::Pantry, ViewModels::LowShelves]
+    def shelf: () -> [Controllers::Shelf, ViewModels::ShelfPage]
+    def shelf_entry: (String id, ?Symbol way) -> [Controllers::ShelfEntry, ViewModels::ShelfForm]
+    private def see_pantry: (_PantryOutput output) -> SeePantry
+    private def stock_pantry: () -> StockPantry
+    private def find_orders: (String part) -> FindOrders
+    private def delete_sample: () -> DeleteSample
+    @orders: OrdersAtHand
+    @cards: CardsAtHand
+  end
+
+  class Opening
+    @bakery: OpenBakery
+    @presenters: Presenters::_All
+    attr_reader door: [Controllers::Opening, ViewModels::Opening]
+    def initialize: (OpenBakery bakery, presenters: Presenters::_All, ?reachable: bool) -> void
+    def sharing: () -> Controllers::sharing_at_hand?
+    def people: () -> Controllers::people_at_hand?
+    def reminders: () -> Controllers::reminders_at_hand
+    def search: () -> [Controllers::SystemSearch, ViewModels::SystemSearch]
+    def house: (_History history) { (ViewModels::Notice) -> void } -> House
+    def copy_to: (String path) -> Controllers::copy_at_hand
+    def new_password: () -> Controllers::password_at_hand
+    def fetch: (String path) -> Controllers::copy_at_hand?
+    def bring_back: (String path, ?String? password) -> Controllers::copy_at_hand
+    private def work_together: (ShareBakery share) -> WorkTogether
+  end
+end

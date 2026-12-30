@@ -1,0 +1,1160 @@
+# What the screens are handed. test/crossing_test.rb fails when a public
+# method here takes or gives anything but texts, numbers, times, yes or no, lists and hashes of
+# these, and other view models.
+
+module Bakery
+  module ViewModels
+    class About < Data
+      attr_reader title: String
+      attr_reader note: String
+      attr_reader facts: Hash[String, String]
+      attr_reader lists: Hash[String, Array[String]]
+      def self.new: (title: String, note: String, facts: Hash[String, String], lists: Hash[String, Array[String]]) -> instance
+    end
+
+    class ShelfRow < Data
+      attr_reader id: String
+      attr_reader name: String
+      attr_reader place: String
+      attr_reader on_shelf: String
+      attr_reader left: String
+      attr_reader low: bool
+      attr_reader level: Float
+      attr_reader low_at: Float
+      attr_reader nothing_at: Float
+      attr_reader fullness: String
+      def self.new: (String id, String name, String place, String on_shelf, String left, bool low, Float level, Float low_at, Float nothing_at, String fullness) -> instance
+                  | (id: String, name: String, place: String, on_shelf: String, left: String, low: bool, level: Float, low_at: Float, nothing_at: Float, fullness: String) -> instance
+    end
+
+    class ShelfCell < Data
+      attr_reader id: String
+      attr_reader name: String
+      attr_reader place: String
+      attr_reader amounts: String
+      attr_reader low: bool
+      def self.new: (String id, String name, String place, String amounts, bool low) -> instance
+                  | (id: String, name: String, place: String, amounts: String, low: bool) -> instance
+    end
+
+    class PantryRoom < Struct[untyped]
+      attr_accessor title: String
+      attr_accessor table: String
+      attr_accessor columns: Hash[String, String]
+      attr_accessor buttons: Array[Command]
+      attr_accessor nothing_selected: String
+      attr_accessor card_buttons: Array[Command]
+      attr_accessor runs_low: String
+      attr_accessor shelves: Array[ShelfRow]
+      attr_accessor nothing: Nothing?
+      attr_accessor card: About?
+      attr_accessor on: Array[String]
+      def self.new: () -> instance
+    end
+
+    class PantryList < Struct[untyped]
+      attr_accessor shelves: Array[ShelfCell]
+      attr_accessor sections: Hash[String, Array[ShelfCell]]
+      attr_accessor nothing: Nothing?
+      def self.new: () -> instance
+    end
+
+    class LowShelves < Struct[untyped]
+      attr_accessor count: Integer
+      attr_accessor words: String
+      def self.new: () -> instance
+    end
+
+    class ShelfPage < Struct[untyped]
+      attr_accessor name: String?
+      attr_accessor about: About?
+      attr_accessor takers: Array[TakerRow]
+      attr_accessor nothing: Nothing?
+      def self.new: () -> instance
+    end
+
+    class CustomerRow < Data
+      attr_reader id: String
+      attr_reader name: String
+      attr_reader phone: String
+      attr_reader allergies: String
+      attr_reader orders: String
+      attr_reader latest: String
+      def self.new: (String id, String name, String phone, String allergies, String orders, String latest) -> instance
+                  | (id: String, name: String, phone: String, allergies: String, orders: String, latest: String) -> instance
+    end
+
+    class PackageLine < Data
+      attr_reader one: String
+      attr_reader several: String
+      attr_reader holds: String
+      def self.new: (one: String, several: String, holds: String) -> instance
+                  | (String one, String several, String holds) -> instance
+    end
+
+    class IngredientForm < Struct[untyped]
+      attr_accessor new: bool
+      attr_accessor title: String
+      attr_accessor done: String
+      attr_accessor name: String
+      attr_accessor unit: String
+      attr_accessor place: String
+      attr_accessor room: String
+      attr_accessor contains: Array[String]
+      attr_accessor harmless: bool
+      attr_accessor packages: Array[PackageLine]
+      attr_accessor trouble: String?
+      attr_accessor droppable: bool
+      attr_accessor refusal: String?
+      attr_accessor written: String
+      def self.new: () -> instance
+    end
+
+    class RecipeLine < Data
+      attr_reader name: String
+      attr_reader amount: String
+      attr_reader unit: String
+      attr_reader fresh: bool
+      def self.new: (name: String, amount: String, unit: String, fresh: bool) -> instance
+                  | (String name, String amount, String unit, bool fresh) -> instance
+    end
+
+    class RecipeForm < Struct[untyped]
+      attr_accessor new: bool
+      attr_accessor title: String
+      attr_accessor done: String
+      attr_accessor name: String
+      attr_accessor inches: String
+      attr_accessor contains: Array[String]
+      attr_accessor steps: String
+      attr_accessor lines: Array[RecipeLine]
+      attr_accessor news: String
+      attr_accessor known_contents: String
+      attr_accessor brought: Array[String]
+      attr_accessor ingredients: Array[String]
+      attr_accessor trouble: String?
+      attr_accessor refusal: String?
+      attr_accessor written: String
+      def self.new: () -> instance
+    end
+
+    class CustomerForm < Struct[untyped]
+      attr_accessor title: String
+      attr_accessor name: String
+      attr_accessor phone: String
+      attr_accessor complete: bool
+      attr_accessor changed: bool
+      attr_accessor question: String
+      attr_accessor discard: String
+      def self.new: () -> instance
+    end
+
+    class CustomerCell < Data
+      attr_reader id: String
+      attr_reader name: String
+      attr_reader summary: String
+      def self.new: (String id, String name, String summary) -> instance
+                  | (id: String, name: String, summary: String) -> instance
+    end
+
+    class FlavorRow < Data
+      attr_reader id: String
+      attr_reader name: String
+      attr_reader contains: String
+      attr_reader takes: String
+      def self.new: (String id, String name, String contains, String takes) -> instance
+                  | (id: String, name: String, contains: String, takes: String) -> instance
+    end
+
+    class Showpiece < Data
+      attr_reader id: String
+      attr_reader name: String
+      attr_reader look: Cake
+      attr_reader words: String
+      attr_reader size: String
+      def self.new: (String id, String name, Cake look, String words, String size) -> instance
+                  | (id: String, name: String, look: Cake, words: String, size: String) -> instance
+    end
+
+    class Badge < Data
+      attr_reader count: Integer
+      attr_reader words: String
+      def self.new: (Integer count, String words) -> instance
+                  | (count: Integer, words: String) -> instance
+    end
+
+    class ShelfForm < Struct[untyped]
+      attr_accessor title: String
+      attr_accessor ways: Array[String]
+      attr_accessor way: Integer
+      attr_accessor fields: Array[ShelfField]
+      attr_accessor summary: String
+      attr_accessor done: String
+      attr_accessor complete: bool
+      attr_accessor begun: bool
+      def self.new: () -> instance
+    end
+
+    class ShelfField < Data
+      attr_reader title: String
+      attr_reader whole: bool
+      attr_reader unit: String?
+      def self.new: (String title, bool whole, String? unit) -> instance
+                  | (title: String, whole: bool, unit: String?) -> instance
+    end
+
+    class Color < Data
+      attr_reader red: Float
+      attr_reader green: Float
+      attr_reader blue: Float
+      attr_reader dark: bool
+      def self.new: (Float red, Float green, Float blue, bool dark) -> instance
+                  | (red: Float, green: Float, blue: Float, dark: bool) -> instance
+      def dark?: () -> bool
+    end
+
+    class Piece < Data
+      attr_reader words: String
+      attr_reader color: Color?
+      attr_reader size: Float
+      attr_reader bold: bool
+      attr_reader italic: bool
+      attr_reader underline: bool
+      def self.new: (String words, Color? color, Float size, bool bold, bool italic, bool underline) -> instance
+                  | (words: String, color: Color?, size: Float, bold: bool, italic: bool, underline: bool) -> instance
+      def bold?: () -> bool
+      def italic?: () -> bool
+      def underline?: () -> bool
+    end
+
+    class PrintedLine < Data
+      attr_reader text: String
+      attr_reader cake: Cake?
+      def self.new: (String text, ?Cake? cake) -> instance
+      def initialize: (text: String, ?cake: Cake?) -> void
+      def self.of_message: (String before, Cake cake) -> Array[PrintedLine]
+      def self.text: (Array[PrintedLine] lines) -> String
+    end
+
+    class Command < Data
+      attr_reader title: String
+      attr_reader act: String
+      attr_reader key: String
+      attr_reader holding: Array[Symbol]
+      def self.new: (title: String, act: String, ?key: String, ?holding: Array[Symbol]) -> instance
+      def initialize: (title: String, act: String, ?key: String, ?holding: Array[Symbol]) -> void
+    end
+
+    class Menu < Data
+      attr_reader title: String
+      attr_reader items: Array[Command | Menu | nil]
+      def self.new: (String title, Array[Command | Menu | nil] items) -> instance
+    end
+
+    class Cake < Data
+      attr_reader tiers: Integer
+      attr_reader tier_inches: Array[(Float | Integer)]
+      attr_reader round: bool
+      attr_reader icing: Color
+      attr_reader piping: Integer
+      attr_reader message: String
+      attr_reader font: String
+      attr_reader pieces: Array[Piece]
+      attr_reader words: String
+      def self.new: (tiers: Integer, tier_inches: Array[(Float | Integer)], round: bool, icing: Color, piping: Integer, message: String, font: String, pieces: Array[Piece], words: String) -> instance
+      def round?: () -> bool
+      def likeness: () -> Integer
+    end
+
+    class Order < Struct[untyped]
+      attr_accessor id: String
+      attr_accessor line: OrderRow
+      attr_accessor customer: String
+      attr_accessor label: String
+      attr_accessor state: String
+      attr_accessor payment: String
+      attr_accessor heading: String
+      attr_accessor taken: bool
+      attr_accessor goes_on: bool
+      attr_accessor may_change: bool
+      attr_accessor canceled: bool
+      attr_accessor paid: bool
+      attr_accessor act: String?
+      attr_accessor short_act: String?
+      attr_accessor hindrance: String?
+      attr_accessor next_step: String
+      attr_accessor payable: bool
+      attr_accessor paid_act: String
+      attr_accessor cancel_act: String
+      attr_accessor open: bool
+      attr_accessor gives_back: bool
+      attr_accessor settling: String
+      attr_accessor owed: Float
+      attr_accessor owed_words: String
+      attr_accessor refusal: String?
+      attr_accessor answers: Hash[String, String]
+      def self.new: () -> instance
+    end
+
+    class OrderPage < Struct[untyped]
+      attr_accessor now: Order
+      attr_accessor warnings: Array[String]
+      attr_accessor facts: Hash[String, Hash[String, String]]
+      attr_accessor taken_by: String
+      attr_accessor bill: Array[BillLine]
+      def self.new: () -> instance
+    end
+
+    class PickupEvent < Struct[untyped]
+      attr_accessor entry: CalendarEntry?
+      attr_accessor hindrance: String?
+      def self.new: () -> instance
+    end
+
+    class Photo < Struct[untyped]
+      attr_accessor bytes: String?
+      attr_accessor to_come: bool
+      attr_accessor coming: _PhotoSource?
+      attr_accessor trouble: String?
+      def self.new: () -> instance
+    end
+
+    class Ticket < Struct[untyped]
+      attr_accessor title: String
+      attr_accessor lines: Array[PrintedLine]
+      attr_accessor text: String
+      def self.new: () -> instance
+    end
+
+    class OrderQuestion < Struct[untyped]
+      attr_accessor title: String?
+      attr_accessor text: String?
+      attr_accessor leave: String
+      attr_accessor choices: Hash[Symbol, String]
+      attr_accessor grave: bool
+      def self.new: () -> instance
+    end
+
+    class Cancellation < Struct[untyped]
+      attr_accessor question: String
+      attr_accessor fee: Float
+      attr_accessor title: String
+      attr_accessor text: String
+      attr_accessor done: String
+      def self.new: () -> instance
+    end
+
+    class BillLine < Data
+      attr_reader reason: String
+      attr_reader amount: String
+      attr_reader sum: bool
+      def self.new: (String reason, String amount, bool sum) -> instance
+    end
+
+    class Nothing < Data
+      ACTS: Hash[Symbol, String]
+      attr_reader title: String
+      attr_reader text: String
+      attr_reader acts: Array[Symbol]
+      attr_reader waits: bool
+      def self.new: (title: String, ?text: String, ?acts: Array[Symbol], ?waits: bool) -> instance
+      def initialize: (title: String, ?text: String, ?acts: Array[Symbol], ?waits: bool) -> void
+      def name: (Symbol act) -> String
+    end
+
+    class OrderBook < Struct[untyped]
+      attr_accessor parts: Hash[String, Badge]
+      attr_accessor lines: Rows[OrderRow]
+      attr_accessor total: String
+      attr_accessor hint: String
+      attr_accessor sorts: Array[String]
+      attr_accessor stages: Array[String]
+      attr_accessor nothing: Nothing?
+      def self.new: () -> instance
+    end
+
+    class OrderSearch < Struct[untyped]
+      attr_accessor parts: Array[String]
+      attr_accessor part: String
+      attr_accessor days: Hash[String, Array[OrderRow]]
+      attr_accessor note: String
+      attr_accessor hint: String
+      attr_accessor completing: Array[String]
+      attr_accessor nothing: Nothing?
+      def self.new: () -> instance
+    end
+
+    class NextPickups < Struct[untyped]
+      attr_accessor lines: Array[OrderRow]
+      def self.new: () -> instance
+    end
+
+    class OrderRow < Data
+      attr_reader id: String
+      attr_reader customer: String
+      attr_reader time: String
+      attr_reader pickup: String
+      attr_reader cake: String
+      attr_reader stage: String
+      attr_reader price: String
+      attr_reader paid: bool
+      attr_reader summary: String
+      attr_reader as_text: String
+      attr_reader look: Cake
+      def self.new: (id: String, customer: String, time: String, pickup: String, cake: String, stage: String, price: String, paid: bool, summary: String, as_text: String, look: Cake) -> instance
+      def paid?: () -> bool
+      def self.members: () -> Array[Symbol]
+      def to_h: () -> { id: String, customer: String, time: String, pickup: String, cake: String, stage: String, price: String, paid: bool, summary: String, as_text: String, look: Cake }
+    end
+
+    class TakerRow < Data
+      attr_reader id: String
+      attr_reader customer: String
+      attr_reader time: String
+      attr_reader pickup: String
+      attr_reader cake: String
+      attr_reader stage: String
+      attr_reader price: String
+      attr_reader paid: bool
+      attr_reader summary: String
+      attr_reader as_text: String
+      attr_reader look: Cake
+      attr_reader amount: String
+      attr_reader takes: String
+      attr_reader in_words: String
+      def self.new: (id: String, customer: String, time: String, pickup: String, cake: String, stage: String, price: String, paid: bool, summary: String, as_text: String, look: Cake, amount: String, takes: String, in_words: String) -> instance
+      def paid?: () -> bool
+    end
+
+    class RackRow < Data
+      attr_reader id: String
+      attr_reader customer: String
+      attr_reader time: String
+      attr_reader pickup: String
+      attr_reader cake: String
+      attr_reader stage: String
+      attr_reader price: String
+      attr_reader paid: bool
+      attr_reader summary: String
+      attr_reader as_text: String
+      attr_reader look: Cake
+      attr_reader phase: String
+      attr_reader left: String
+      attr_reader progress: Float
+      attr_reader state: String
+      attr_reader glance: String
+      attr_reader spoken: String
+      def self.new: (id: String, customer: String, time: String, pickup: String, cake: String, stage: String, price: String, paid: bool, summary: String, as_text: String, look: Cake, phase: String, left: String, progress: Float, state: String, glance: String, spoken: String) -> instance
+      def paid?: () -> bool
+    end
+
+    class DayRow < Data
+      attr_reader id: String
+      attr_reader customer: String
+      attr_reader time: String
+      attr_reader pickup: String
+      attr_reader cake: String
+      attr_reader stage: String
+      attr_reader price: String
+      attr_reader paid: bool
+      attr_reader summary: String
+      attr_reader as_text: String
+      attr_reader look: Cake
+      attr_reader begins: Hash[String, String]
+      def self.new: (id: String, customer: String, time: String, pickup: String, cake: String, stage: String, price: String, paid: bool, summary: String, as_text: String, look: Cake, begins: Hash[String, String]) -> instance
+      def paid?: () -> bool
+    end
+
+    class Rows[T]
+      include Enumerable[T]
+      @ids: Array[String]
+      @make: ^(Integer at) -> T
+      @made: Hash[Integer, T]
+      def initialize: (Array[String] ids) { (Integer at) -> T } -> void
+      def size: () -> Integer
+      def empty?: () -> bool
+      def []: (Integer at) -> T?
+      def fetch: (Integer at) -> T
+      def each: () { (T) -> void } -> void
+      def place_of: (String id) -> Integer?
+    end
+
+    class DayCard < Data
+      attr_reader name: String
+      attr_reader tiers: String
+      attr_reader ordered: Integer
+      attr_reader room: Integer
+      attr_reader tight_at: Integer
+      attr_reader spoken: String
+      def self.new: (String name, String tiers, Integer ordered, Integer room, Integer tight_at, String spoken) -> instance
+                  | (name: String, tiers: String, ordered: Integer, room: Integer, tight_at: Integer, spoken: String) -> instance
+    end
+
+    class OvenDial < Data
+      attr_reader name: String
+      attr_reader caption: String
+      attr_reader unit: String
+      attr_reader amount: String
+      attr_reader common: Array[String]
+      attr_reader hint: String
+      attr_reader choices: Array[String]
+      attr_reader choice: Integer
+      def self.new: (String name, String caption, String unit, String amount, Array[String] common, String hint, Array[String] choices, Integer choice) -> instance
+                  | (name: String, caption: String, unit: String, amount: String, common: Array[String], hint: String, choices: Array[String], choice: Integer) -> instance
+    end
+
+    class CakeForm < Struct[untyped]
+      attr_accessor editable: bool
+      attr_accessor look: Cake
+      attr_accessor tiers: Integer
+      attr_accessor most_tiers: Integer
+      attr_accessor tiers_and_price: String
+      attr_accessor sizes: String
+      attr_accessor shape: String
+      attr_accessor shapes: Array[String]
+      attr_accessor icing: Color
+      attr_accessor message: String
+      attr_accessor font: String
+      attr_accessor fonts: Array[String]
+      attr_accessor piping: Integer
+      attr_accessor most_piping: Integer
+      attr_accessor piping_in_words: String
+      attr_accessor piping_and_price: String
+      attr_accessor saying: Cake
+      attr_accessor letters: Array[Piece]
+      attr_accessor sizes_fit: bool
+      def self.new: () -> instance
+    end
+
+    class OrderForm < Struct[untyped]
+      attr_accessor editable: bool
+      attr_accessor look: Cake
+      attr_accessor tiers: Integer
+      attr_accessor most_tiers: Integer
+      attr_accessor tiers_and_price: String
+      attr_accessor sizes: String
+      attr_accessor shape: String
+      attr_accessor shapes: Array[String]
+      attr_accessor icing: Color
+      attr_accessor message: String
+      attr_accessor font: String
+      attr_accessor fonts: Array[String]
+      attr_accessor piping: Integer
+      attr_accessor most_piping: Integer
+      attr_accessor piping_in_words: String
+      attr_accessor piping_and_price: String
+      attr_accessor saying: Cake
+      attr_accessor letters: Array[Piece]
+      attr_accessor sizes_fit: bool
+      attr_accessor customer: String?
+      attr_accessor name: String
+      attr_accessor phone: String
+      attr_accessor allergy_free: bool
+      attr_accessor pickup: Time
+      attr_accessor notes: String
+      attr_accessor photo: bool
+      attr_accessor rush: bool
+      attr_accessor rush_in_words: String
+      attr_accessor paid: bool
+      attr_accessor discount: String
+      attr_accessor fee: String
+      def self.new: () -> instance
+    end
+
+    class Draft < Struct[untyped]
+      attr_accessor editable: bool
+      attr_accessor look: Cake
+      attr_accessor tiers: Integer
+      attr_accessor most_tiers: Integer
+      attr_accessor tiers_and_price: String
+      attr_accessor sizes: String
+      attr_accessor shape: String
+      attr_accessor shapes: Array[String]
+      attr_accessor icing: Color
+      attr_accessor message: String
+      attr_accessor font: String
+      attr_accessor fonts: Array[String]
+      attr_accessor piping: Integer
+      attr_accessor most_piping: Integer
+      attr_accessor piping_in_words: String
+      attr_accessor piping_and_price: String
+      attr_accessor saying: Cake
+      attr_accessor letters: Array[Piece]
+      attr_accessor sizes_fit: bool
+      attr_accessor customer: String?
+      attr_accessor name: String
+      attr_accessor phone: String
+      attr_accessor allergy_free: bool
+      attr_accessor pickup: Time
+      attr_accessor notes: String
+      attr_accessor photo: bool
+      attr_accessor rush: bool
+      attr_accessor rush_in_words: String
+      attr_accessor paid: bool
+      attr_accessor discount: String
+      attr_accessor fee: String
+      attr_accessor new: bool
+      attr_accessor title: String
+      attr_accessor lacks: String
+      attr_accessor complete: bool
+      attr_accessor changed: bool
+      attr_accessor question: String
+      attr_accessor discard: String
+      attr_accessor about_losing: String
+      attr_accessor warnings: Array[String]
+      attr_accessor anew: String?
+      attr_accessor waits: String
+      attr_accessor written: String
+      def self.new: () -> instance
+    end
+
+    class Regulars < Struct[untyped]
+      attr_accessor names: Array[String]
+      def self.new: () -> instance
+    end
+
+    class Fitting < Struct[untyped]
+      attr_accessor customers: Array[Regular]
+      def self.new: () -> instance
+    end
+
+    class Names < Struct[untyped]
+      attr_accessor all: Array[String]
+      attr_accessor chosen: Array[String]
+      attr_accessor standing: Array[String]
+      attr_accessor strange: String?
+      attr_accessor completing: Array[String]
+      def self.new: () -> instance
+    end
+
+    class ShowpieceForm < Struct[untyped]
+      attr_accessor editable: bool
+      attr_accessor look: Cake
+      attr_accessor tiers: Integer
+      attr_accessor most_tiers: Integer
+      attr_accessor tiers_and_price: String
+      attr_accessor sizes: String
+      attr_accessor shape: String
+      attr_accessor shapes: Array[String]
+      attr_accessor icing: Color
+      attr_accessor message: String
+      attr_accessor font: String
+      attr_accessor fonts: Array[String]
+      attr_accessor piping: Integer
+      attr_accessor most_piping: Integer
+      attr_accessor piping_in_words: String
+      attr_accessor piping_and_price: String
+      attr_accessor saying: Cake
+      attr_accessor letters: Array[Piece]
+      attr_accessor sizes_fit: bool
+      attr_accessor new: bool
+      attr_accessor title: String
+      attr_accessor done: String
+      attr_accessor name: String
+      attr_accessor changed: bool
+      attr_accessor question: String
+      attr_accessor discard: String
+      attr_accessor trouble: String?
+      attr_accessor complete: bool
+      attr_accessor written: String
+      def self.new: () -> instance
+    end
+
+    class Regular < Data
+      attr_reader id: String
+      attr_reader name: String
+      attr_reader label: String
+      def self.new: (String id, String name, String label) -> instance
+    end
+
+    class ContactQuestion < Struct[untyped]
+      attr_accessor title: String?
+      attr_accessor text: String
+      attr_accessor choices: Array[String]
+      def self.new: () -> instance
+    end
+
+    class DateLine < Data
+      attr_reader step: String | Integer
+      attr_reader words: String
+      attr_reader order: String?
+      def self.new: (String | Integer step, String words, String? order) -> instance
+    end
+
+    class News < Data
+      attr_reader title: String
+      attr_reader text: String
+      attr_reader button: String?
+      attr_reader urgent: bool
+      def self.new: (String title, String text, String? button, bool urgent) -> instance
+    end
+
+    class CalendarEntry < Data
+      attr_reader order: String
+      attr_reader title: String
+      attr_reader starts: Time
+      attr_reader ends: Time
+      attr_reader url: String
+      attr_reader file: String
+      def self.new: (String order, String title, Time starts, Time ends, String url, String file) -> instance
+    end
+
+    class Settings < Struct[untyped]
+      attr_accessor name: String
+      attr_accessor sample: bool
+      attr_accessor work: Array[Setting]
+      attr_accessor prices: Array[Setting]
+      attr_accessor rush: Setting
+      attr_accessor about_prices: String
+      def self.new: () -> instance
+    end
+
+    class Setting < Data
+      attr_reader name: Symbol
+      attr_reader caption: String
+      attr_reader unit: String
+      attr_reader value: (Integer | Float)
+      attr_reader words: String
+      attr_reader lowest: Integer
+      attr_reader highest: Integer
+      attr_reader step: Integer
+      def self.new: (name: Symbol, caption: String, unit: String, value: (Integer | Float), words: String, lowest: Integer, highest: Integer, step: Integer) -> instance
+                  | (Symbol name, String caption, String unit, (Integer | Float) value, String words, Integer lowest, Integer highest, Integer step) -> instance
+    end
+
+    class Reminders < Struct[untyped]
+      attr_accessor of_cakes: String
+      attr_accessor of_pickups: String
+      attr_accessor about: String
+      attr_accessor cakes: bool
+      attr_accessor pickups: bool
+      attr_accessor possible: bool
+      attr_accessor refused: bool
+      attr_accessor why_not: String?
+      attr_accessor ahead: Ahead
+      attr_accessor due: Array[Due]
+      attr_accessor not_here: Notice
+      def self.new: () -> instance
+    end
+
+    class Ahead < Data
+      attr_reader caption: String
+      attr_reader unit: String
+      attr_reader value: Float
+      def self.new: (caption: String, unit: String, value: Float) -> instance
+                  | (String caption, String unit, Float value) -> instance
+    end
+
+    class Due < Data
+      attr_reader id: String
+      attr_reader order: String
+      attr_reader title: String
+      attr_reader text: String
+      attr_reader answers: Hash[String, String]
+      attr_reader more: String
+      def self.new: (id: String, order: String, title: String, text: String, answers: Hash[String, String], more: String) -> instance
+                  | (String id, String order, String title, String text, Hash[String, String] answers, String more) -> instance
+    end
+
+    class PickupCalendar < Struct[untyped]
+      attr_accessor title: String
+      attr_accessor of_calendar: String
+      attr_accessor of_new: String
+      attr_accessor about: String
+      attr_accessor shown: bool
+      attr_accessor possible: bool
+      attr_accessor on: bool
+      attr_accessor why_not: String?
+      attr_accessor way_on: Symbol?
+      attr_accessor chosen: String?
+      attr_accessor calendar: String
+      attr_accessor choices: Array[[String, String]]
+      def self.new: () -> instance
+    end
+
+    class SystemSearch < Struct[untyped]
+      attr_accessor title: String
+      attr_accessor about: String
+      attr_accessor why_not: String?
+      attr_accessor possible: bool
+      attr_accessor on: bool
+      attr_accessor not_here: Notice
+      attr_accessor went_on: bool
+      def self.new: () -> instance
+    end
+
+    class Sharing < Struct[untyped]
+      attr_accessor news: News?
+      attr_accessor headline: String?
+      attr_accessor busy: bool
+      attr_accessor longest_look: Integer
+      attr_accessor outcome: News?
+      attr_accessor spoken: String
+      attr_accessor beginning: String?
+      def self.new: () -> instance
+    end
+
+    class Help < Struct[untyped]
+      attr_accessor there: bool
+      attr_accessor title: String
+      attr_accessor folder: String
+      attr_accessor page: HelpPage?
+      attr_accessor pages: Array[HelpPage]
+      attr_accessor nothing: Nothing?
+      def self.new: () -> instance
+    end
+
+    class HelpPage < Data
+      attr_reader path: String
+      attr_reader title: String
+      attr_reader summary: String
+      def self.new: (path: String, title: String, summary: String) -> instance
+                  | (String path, String title, String summary) -> instance
+      def id: () -> String
+    end
+
+    class People < Struct[untyped]
+      attr_accessor shown: bool
+      attr_accessor owner: bool
+      attr_accessor together: bool
+      attr_accessor title: String
+      attr_accessor spoken: String
+      attr_accessor about_inviting: String
+      attr_accessor hindrance: String?
+      attr_accessor bakery: String
+      attr_accessor everyone: Array[Colleague]
+      attr_accessor invite: String
+      attr_accessor about_ending: String?
+      attr_accessor name: String
+      attr_accessor nameable: bool
+      attr_accessor nameless: bool
+      attr_accessor ask_name: String
+      attr_accessor about_name: String
+      attr_accessor company: Hash[String, bool]
+      attr_accessor place: [String, String]?
+      attr_accessor not_invited: Notice
+      def self.new: () -> instance
+    end
+
+    class Copy < Struct[untyped]
+      attr_accessor title: String
+      attr_accessor more: bool
+      attr_accessor done: Float
+      attr_accessor words: String
+      attr_accessor trouble: Notice?
+      attr_accessor wrong_password: bool
+      def self.new: () -> instance
+    end
+
+    class NewPassword < Struct[untyped]
+      attr_accessor question: Notice
+      attr_accessor complete: bool
+      attr_accessor why_not: String?
+      attr_accessor warning: String?
+      def self.new: () -> instance
+    end
+
+    class Opening < Struct[untyped]
+      attr_accessor meanwhile: Notice?
+      attr_accessor open: bool
+      attr_accessor question: Question?
+      attr_accessor places: Array[Place]
+      attr_accessor place: String?
+      attr_accessor more_to_prepare: bool
+      attr_accessor copyable: bool
+      attr_accessor lockable: bool
+      attr_accessor opens_locked: bool
+      attr_accessor copy_name: String
+      attr_accessor locked_name: String
+      attr_accessor password_wanted: Notice?
+      attr_accessor word: Notice?
+      attr_accessor refusal: Notice?
+      attr_accessor leaving: Notice?
+      attr_accessor bringing_back: Notice?
+      attr_accessor not_kept: Notice?
+      def self.new: () -> instance
+    end
+
+    class Baking < Struct[untyped]
+      attr_accessor title: String
+      attr_accessor racks: Array[RackRow]
+      attr_accessor next_out: RackRow?
+      attr_accessor timer: String
+      attr_accessor empty: Nothing
+      attr_accessor takes: Array[String]
+      attr_accessor ready: bool
+      attr_accessor dials: Array[OvenDial]
+      attr_accessor refusal: String?
+      def self.members: () -> Array[Symbol]
+      def self.new: () -> instance
+    end
+
+    class OvenRoom < Struct[untyped]
+      attr_accessor title: String
+      attr_accessor racks: Array[RackRow]
+      attr_accessor next_out: RackRow?
+      attr_accessor timer: String
+      attr_accessor empty: Nothing
+      attr_accessor takes: Array[String]
+      attr_accessor ready: bool
+      attr_accessor dials: Array[OvenDial]
+      attr_accessor refusal: String?
+      attr_accessor waiting: Array[OrderRow]
+      attr_accessor none_waits: Nothing
+      attr_accessor there: Array[String]
+      def self.new: () -> instance
+    end
+
+    class DayPlan < Struct[untyped]
+      attr_accessor date: Date
+      attr_accessor today: Date
+      attr_accessor heading: String
+      attr_accessor lines: Array[DayRow]
+      attr_accessor tasks: Array[String]
+      attr_accessor there: Array[String]
+      attr_accessor nothing: Nothing?
+      attr_accessor cards: Array[DayCard]
+      attr_accessor movable: bool
+      attr_accessor pickup: Time
+      def self.new: () -> instance
+    end
+
+    class PlanSheet < Struct[untyped]
+      attr_accessor title: String
+      attr_accessor lines: Array[PrintedLine]
+      attr_accessor text: String
+      def self.new: () -> instance
+    end
+
+    class Marks < Struct[untyped]
+      attr_accessor marks: Hash[Date, Symbol]
+      attr_accessor changed: Array[Date]
+      def self.new: () -> instance
+    end
+
+    class Today < Struct[untyped]
+      attr_accessor note: String
+      attr_accessor steps: Hash[String, Array[OrderRow]]
+      attr_accessor nothing: Nothing?
+      def self.new: () -> instance
+    end
+
+    class AtWork < Struct[untyped]
+      attr_accessor name: String
+      attr_accessor may_change: bool
+      attr_accessor why_not: String?
+      attr_accessor changed_order: String?
+      attr_accessor missing: Nothing?
+      def self.new: () -> instance
+    end
+
+    class Forgetting < Struct[untyped]
+      attr_accessor customer: String?
+      attr_accessor possible: bool
+      attr_accessor waits: Notice?
+      attr_accessor question: Notice
+      attr_accessor act: String
+      def self.new: () -> instance
+    end
+
+    class RecipesList < Struct[untyped]
+      attr_accessor flavors: Array[FlavorRow]
+      attr_accessor card: About?
+      attr_accessor nothing: Nothing?
+      attr_accessor addable: bool
+      attr_accessor changeable: bool
+      attr_accessor droppable: bool
+      def self.new: () -> instance
+    end
+
+    class CustomersList < Struct[untyped]
+      attr_accessor rows: Rows[CustomerRow | CustomerCell]
+      attr_accessor card: About?
+      attr_accessor nothing: Nothing?
+      def self.new: () -> instance
+    end
+
+    class CustomerPage < Struct[untyped]
+      attr_accessor name: String?
+      attr_accessor facts: Hash[String, String]
+      attr_accessor orders: Rows[OrderRow]
+      def self.new: () -> instance
+    end
+
+    class ShowpiecesList < Struct[untyped]
+      attr_accessor cakes: Array[Showpiece]
+      attr_accessor card: About?
+      attr_accessor nothing: Nothing?
+      def self.new: () -> instance
+    end
+
+    class DatesColumn < Struct[untyped]
+      attr_accessor lines: Array[DateLine]
+      attr_accessor nothing: Nothing?
+      def self.new: () -> instance
+    end
+
+    class Paint < Data
+      attr_reader red: Float
+      attr_reader green: Float
+      attr_reader blue: Float
+      attr_reader alpha: Float
+      def self.new: (Float red, Float green, Float blue, ?Float alpha) -> instance
+      def initialize: (red: Float, green: Float, blue: Float, ?alpha: Float) -> void
+    end
+
+    class Rectangle < Data
+      attr_reader left: Float
+      attr_reader top: Float
+      attr_reader width: Float
+      attr_reader height: Float
+      attr_reader paint: Paint
+      def self.new: (Float left, Float top, Float width, Float height, Paint paint) -> instance
+                  | (left: Float, top: Float, width: Float, height: Float, paint: Paint) -> instance
+    end
+
+    class Block < Data
+      attr_reader left: Float
+      attr_reader top: Float
+      attr_reader width: Float
+      attr_reader height: Float
+      attr_reader radius: Float
+      attr_reader paint: Paint
+      attr_reader over: Array[Rectangle | Block | Gradient | Curve | Line | Dots | Garland | Disc | Stamps]
+      def self.new: (Float left, Float top, Float width, Float height, Float radius, Paint paint, Array[Rectangle | Block | Gradient | Curve | Line | Dots | Garland | Disc | Stamps] over) -> instance
+                  | (left: Float, top: Float, width: Float, height: Float, radius: Float, paint: Paint, over: Array[Rectangle | Block | Gradient | Curve | Line | Dots | Garland | Disc | Stamps]) -> instance
+    end
+
+    class Gradient < Data
+      attr_reader left: Float
+      attr_reader right: Float
+      attr_reader top: Float
+      attr_reader stops: Array[[Float, Paint]]
+      def self.new: (Float left, Float right, Float top, Array[[Float, Paint]] stops) -> instance
+                  | (left: Float, right: Float, top: Float, stops: Array[[Float, Paint]]) -> instance
+    end
+
+    class Curve < Data
+      attr_reader from: [Float, Float]
+      attr_reader bend: [Float, Float]
+      attr_reader other_bend: [Float, Float]
+      attr_reader to: [Float, Float]
+      attr_reader thickness: Float
+      attr_reader paint: Paint
+      def self.new: ([Float, Float] from, [Float, Float] bend, [Float, Float] other_bend, [Float, Float] to, Float thickness, Paint paint) -> instance
+                  | (from: [Float, Float], bend: [Float, Float], other_bend: [Float, Float], to: [Float, Float], thickness: Float, paint: Paint) -> instance
+    end
+
+    class Line < Data
+      attr_reader places: Array[[Float, Float]]
+      attr_reader thickness: Float
+      attr_reader paint: Paint
+      def self.new: (Array[[Float, Float]] places, Float thickness, Paint paint) -> instance
+                  | (places: Array[[Float, Float]], thickness: Float, paint: Paint) -> instance
+    end
+
+    class Dots < Data
+      attr_reader first: Float
+      attr_reader heights: Array[Float]
+      attr_reader count: Integer
+      attr_reader apart: Float
+      attr_reader across: Float
+      attr_reader paint: Paint
+      def self.new: (Float first, Array[Float] heights, Integer count, Float apart, Float across, Paint paint) -> instance
+                  | (first: Float, heights: Array[Float], count: Integer, apart: Float, across: Float, paint: Paint) -> instance
+    end
+
+    class Garland < Data
+      attr_reader left: Float
+      attr_reader top: Float
+      attr_reader wide: Float
+      attr_reader count: Integer
+      attr_reader deep: Float
+      attr_reader thickness: Float
+      attr_reader paint: Paint
+      def self.new: (Float left, Float top, Float wide, Integer count, Float deep, Float thickness, Paint paint) -> instance
+                  | (left: Float, top: Float, wide: Float, count: Integer, deep: Float, thickness: Float, paint: Paint) -> instance
+    end
+
+    class Disc < Data
+      attr_reader x: Float
+      attr_reader y: Float
+      attr_reader across: Float
+      attr_reader paint: Paint
+      def self.new: (Float x, Float y, Float across, Paint paint) -> instance
+                  | (x: Float, y: Float, across: Float, paint: Paint) -> instance
+    end
+
+    class Stamps < Data
+      attr_reader stamp: Picture
+      attr_reader size: Float
+      attr_reader places: Array[[Float, Float]]
+      attr_reader across: Float
+      def self.new: (Picture stamp, Float size, Array[[Float, Float]] places, Float across) -> instance
+                  | (stamp: Picture, size: Float, places: Array[[Float, Float]], across: Float) -> instance
+    end
+
+    class Picture < Data
+      attr_reader shapes: Array[Rectangle | Block | Gradient | Curve | Line | Dots | Garland | Disc | Stamps]
+      def self.new: (Array[Rectangle | Block | Gradient | Curve | Line | Dots | Garland | Disc | Stamps] shapes) -> instance
+                  | (shapes: Array[Rectangle | Block | Gradient | Curve | Line | Dots | Garland | Disc | Stamps]) -> instance
+    end
+
+    class Space < Data
+      attr_reader left: Float
+      attr_reader top: Float
+      attr_reader width: Float
+      attr_reader height: Float
+      def self.new: (Float left, Float top, Float width, Float height) -> instance
+                  | (left: Float, top: Float, width: Float, height: Float) -> instance
+    end
+
+    class CakeDrawing < Data
+      attr_reader picture: Picture
+      attr_reader points: Float
+      attr_reader tiers: Array[Space]
+      attr_reader message: Space
+      attr_reader tallest: Float
+      def self.new: (Picture picture, Float points, Array[Space] tiers, Space message, Float tallest) -> instance
+                  | (picture: Picture, points: Float, tiers: Array[Space], message: Space, tallest: Float) -> instance
+    end
+
+    # What a view asks for the counter that a cake on show stands on.
+    interface _PresentsCounter
+      def above: () -> Integer
+      def present: (Numeric width, Numeric height, Numeric base, dark: bool) -> Picture
+    end
+
+    class Question < Data
+      CHOICES: Hash[Symbol, String]
+      attr_reader title: String
+      attr_reader text: String
+      attr_reader choices: Array[Symbol]
+      attr_reader help: Symbol?
+      def self.new: (String title, String text, Array[Symbol] choices, ?Symbol? help) -> instance
+      def initialize: (title: String, text: String, choices: Array[Symbol], ?help: Symbol?) -> void
+      def name: (Symbol choice) -> String
+    end
+
+    class Notice < Data
+      attr_reader title: String
+      attr_reader text: String
+      attr_reader help: Symbol?
+      def self.new: (String title, String text, ?Symbol? help) -> instance
+      def initialize: (title: String, text: String, ?help: Symbol?) -> void
+    end
+
+    class Colleague < Data
+      attr_reader name: String
+      attr_reader role: String
+      def self.new: (String name, String role) -> instance
+    end
+
+    class Place < Data
+      attr_reader id: String?
+      attr_reader name: String
+      attr_reader here: bool
+      def self.new: (String? id, String name, bool here) -> instance
+    end
+  end
+end

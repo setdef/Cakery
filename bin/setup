@@ -1,0 +1,24 @@
+#!/bin/bash
+# Installs the Ruby that mise.toml pins, where mise is there, and the gems of each Gemfile.
+#
+# SPDX-FileCopyrightText: 2026 setdef <kerrick@setdef.com>
+# SPDX-License-Identifier: MIT-0
+set -euo pipefail
+cd "$(dirname "$0")/.."
+run() { if command -v mise >/dev/null; then mise x -- "$@"; else "$@"; fi; }
+if command -v mise >/dev/null; then mise install; fi
+
+# Step's gems: the one that is compiled for a Mac, and the one that an iPhone's app compiles.
+version=$(sed -n 's/^gem "step", "\(.*\)"$/\1/p' Gemfile)
+mkdir -p vendor/cache
+for gem in "step-$version-arm64-darwin.gem" "step-$version.gem"; do
+  if [ ! -f "vendor/cache/$gem" ]; then
+    url=https://github.com/setdef/Step/releases/download/v$version/$gem
+    echo "Downloading $url" >&2
+    curl --fail --location --silent --show-error --max-time 120 --output "vendor/cache/$gem" "$url"
+  fi
+done
+
+for gemfile in Gemfile gemfiles/core.gemfile gemfiles/reading.gemfile; do
+  BUNDLE_GEMFILE=$gemfile run bundle install
+done

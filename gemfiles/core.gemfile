@@ -1,0 +1,16 @@
+# frozen_string_literal: true
+
+#--
+# SPDX-FileCopyrightText: 2026 setdef <kerrick@setdef.com>
+# SPDX-License-Identifier: MIT-0
+#++
+
+source "https://rubygems.org"
+
+# For the tests that need no Step, which run on any system. The Gemfile has these too.
+
+# Judges whether the password of a copy is too easy to guess.
+gem "zxcvbn", "~> 1.0"
+gem "minitest", "~> 5.27"
+# Later ones have signatures of Gem::Package, which sig/bakery.rbs declares.
+gem "rbs", "~> 4.2.0"

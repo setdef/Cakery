@@ -1,0 +1,14 @@
+Cakery Commercial License
+
+Copyright 2026 setdef <kerrick@setdef.com>
+
+REUSE.toml says which files of Cakery are offered under either of two licenses.
+You choose which one you use them under: the GNU Affero General Public License,
+version 3, or a commercial license.
+
+A commercial license is a separate written agreement between you and setdef,
+which has its terms. This file isn't that agreement, has none of its terms, and
+gives you no rights. Without such an agreement, you may use them only under the
+GNU Affero General Public License, version 3.
+
+To ask for one, write to kerrick@setdef.com.

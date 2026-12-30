@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 setdef <kerrick@setdef.com>
+# SPDX-License-Identifier: MIT-0
+
+tmp/
+dist/
+vendor/cache/
+# Made from Apple's SDK, whose license doesn't let you publish it.
+sig/frameworks/
+# Copied out of Step's gem, for the type check.
+sig/step/
+step_facts.m

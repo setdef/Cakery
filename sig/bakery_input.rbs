@@ -1,0 +1,36 @@
+# What a controller hands to a use case. test/crossing_test.rb holds it to plain values.
+
+module Bakery
+  module Input
+    class OrderRule < Data
+      attr_reader fact: String?
+      attr_reader test: String?
+      attr_reader value: (String | Numeric | bool)?
+      attr_reader parts: Array[OrderRule]?
+      attr_reader holds: Symbol?
+      def self.new: (fact: String?, test: String?, value: (String | Numeric | bool)?, parts: Array[OrderRule]?, holds: Symbol?) -> instance
+      def with: (?holds: Symbol?) -> OrderRule
+    end
+
+    class Held < Data
+      attr_reader one: String
+      attr_reader several: String
+      attr_reader holds: (Integer | Float)?
+      attr_reader unread: String?
+      def self.new: (?one: String, ?several: String, ?holds: (Integer | Float)?, ?unread: String?) -> instance
+      def initialize: (?one: String, ?several: String, ?holds: (Integer | Float)?, ?unread: String?) -> void
+      def blank?: () -> bool
+    end
+
+    class Taken < Data
+      attr_reader name: String
+      attr_reader amount: (Integer | Float)?
+      attr_reader unit: String
+      attr_reader unread: String?
+      def self.new: (?name: String, ?amount: (Integer | Float)?, ?unit: String, ?unread: String?) -> instance
+      def initialize: (?name: String, ?amount: (Integer | Float)?, ?unit: String, ?unread: String?) -> void
+      def blank?: () -> bool
+    end
+
+  end
+end

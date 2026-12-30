@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/setdef/Cutter/v3.1.0/schema/cutter.schema.json
+#
+# SPDX-FileCopyrightText: 2026 setdef <kerrick@setdef.com>
+# SPDX-License-Identifier: MIT-0
+
+# Cutter's settings, which its workflows read at the commit that each run is for.
+version-files:
+  - path: fledge.kdl
+    before: 'version "'
+    after: '"'

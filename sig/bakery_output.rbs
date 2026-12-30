@@ -1,0 +1,892 @@
+# What the use cases give to whoever presents it. test/crossing_test.rb fails when anything here has
+# more in it than texts, numbers, times, yes or no, lists of these, and others of these.
+
+module Bakery
+  module Output
+    class Worker < Data
+      attr_reader name: String
+      attr_reader here: bool
+      attr_reader owner: bool
+      def self.new: (String name, bool here, bool owner) -> instance
+                  | (name: String, here: bool, owner: bool) -> instance
+    end
+
+    class Caution < Data
+      attr_reader kind: Symbol
+      def self.new: (Symbol kind) -> instance
+                  | (kind: Symbol) -> instance
+    end
+
+    class Disagreement < Data
+      attr_reader writer: Worker?
+      attr_reader did: Symbol
+      attr_reader field: String
+      attr_reader value: (String | Integer | Float | Time | bool | Array[String] | [Integer, Integer])?
+      def self.new: (Worker? writer, Symbol did, String field, (String | Integer | Float | Time | bool | Array[String] | [Integer, Integer])? value) -> instance
+                  | (writer: Worker?, did: Symbol, field: String, value: (String | Integer | Float | Time | bool | Array[String] | [Integer, Integer])?) -> instance
+    end
+
+    class Namesake < Data
+      attr_reader name: String
+      attr_reader phone: String
+      def self.new: (String name, String phone) -> instance
+                  | (name: String, phone: String) -> instance
+    end
+
+    class Allergy < Data
+      attr_reader customer: String
+      attr_reader dangers: Array[String]
+      attr_reader found: Array[String]
+      def self.new: (String customer, Array[String] dangers, Array[String] found) -> instance
+                  | (customer: String, dangers: Array[String], found: Array[String]) -> instance
+    end
+
+    class Doubt < Data
+      attr_reader customer: String
+      attr_reader allergies: Array[String]
+      attr_reader unsaid: Array[String]
+      def self.new: (String customer, Array[String] allergies, Array[String] unsaid) -> instance
+                  | (customer: String, allergies: Array[String], unsaid: Array[String]) -> instance
+    end
+
+    class NoRecipe < Data
+      attr_reader flavors: Array[String]
+      def self.new: (Array[String] flavors) -> instance
+                  | (flavors: Array[String]) -> instance
+    end
+
+    class Crowding < Data
+      attr_reader day: Date
+      attr_reader room: Integer
+      attr_reader over: Integer
+      def self.new: (Date day, Integer room, Integer over) -> instance
+                  | (day: Date, room: Integer, over: Integer) -> instance
+    end
+
+    class OrderNow < Data
+      attr_reader order: Order
+      attr_reader label: String
+      attr_reader taken: bool
+      attr_reader may_change: bool
+      attr_reader act: String?
+      attr_reader hindrance: Symbol?
+      attr_reader price: Integer
+      attr_reader received: Integer
+      attr_reader owed: Integer
+      attr_reader payable: bool
+      attr_reader answers: Array[String]
+      def self.new: (order: Order, label: String, taken: bool, may_change: bool, act: String?, hindrance: Symbol?, price: Integer, received: Integer, owed: Integer, payable: bool, answers: Array[String]) -> instance
+                  | (Order order, String label, bool taken, bool may_change, String? act, Symbol? hindrance, Integer price, Integer received, Integer owed, bool payable, Array[String] answers) -> instance
+    end
+
+    class OrderPage < Data
+      attr_reader now: OrderNow
+      attr_reader cautions: Array[caution]
+      attr_reader facts: OrderFacts
+      attr_reader bill: Bill
+      def self.new: (now: OrderNow, cautions: Array[caution], facts: OrderFacts, bill: Bill) -> instance
+                  | (OrderNow now, Array[caution] cautions, OrderFacts facts, Bill bill) -> instance
+    end
+
+    class OrderFacts < Data
+      attr_reader phone: String
+      attr_reader allergies: Array[String]
+      attr_reader asked: bool
+      attr_reader cake: Cake
+      attr_reader font: String
+      attr_reader notes: String
+      attr_reader label: String
+      attr_reader taken_by: Worker?
+      def self.new: (phone: String, allergies: Array[String], asked: bool, cake: Cake, font: String, notes: String, label: String, taken_by: Worker?) -> instance
+                  | (String phone, Array[String] allergies, bool asked, Cake cake, String font, String notes, String label, Worker? taken_by) -> instance
+    end
+
+    class Charge < Data
+      attr_reader reason: String
+      attr_reader cents: Integer
+      def self.new: (reason: String, cents: Integer) -> instance
+                  | (String reason, Integer cents) -> instance
+    end
+
+    class Bill < Data
+      attr_reader charges: Array[Charge]
+      attr_reader canceled: bool
+      attr_reader price: Integer
+      attr_reader payments: Array[Payment]
+      attr_reader owed: Integer
+      def self.new: (charges: Array[Charge], canceled: bool, price: Integer, payments: Array[Payment], owed: Integer) -> instance
+                  | (Array[Charge] charges, bool canceled, Integer price, Array[Payment] payments, Integer owed) -> instance
+    end
+
+    class CakeForm < Data
+      attr_reader editable: bool
+      attr_reader look: Look
+      attr_reader most_tiers: Integer
+      attr_reader sizes: String
+      attr_reader shapes: Array[String]
+      attr_reader message: String
+      attr_reader piping: Integer
+      attr_reader most_piping: Integer
+      attr_reader price: Integer
+      def self.new: (editable: bool, look: Look, most_tiers: Integer, sizes: String, shapes: Array[String], message: String, piping: Integer, most_piping: Integer, price: Integer) -> instance
+                  | (bool editable, Look look, Integer most_tiers, String sizes, Array[String] shapes, String message, Integer piping, Integer most_piping, Integer price) -> instance
+    end
+
+    class OrderForm < Data
+      attr_reader cake: CakeForm
+      attr_reader customer: String?
+      attr_reader name: String
+      attr_reader phone: String
+      attr_reader allergy_free: bool
+      attr_reader pickup: Time
+      attr_reader notes: String
+      attr_reader photo: bool
+      attr_reader rush: bool
+      attr_reader rush_percent: Integer
+      attr_reader paid: bool
+      attr_reader discount: Integer
+      attr_reader price: Integer
+      def self.new: (cake: CakeForm, customer: String?, name: String, phone: String, allergy_free: bool, pickup: Time, notes: String, photo: bool, rush: bool, rush_percent: Integer, paid: bool, discount: Integer, price: Integer) -> instance
+                  | (CakeForm cake, String? customer, String name, String phone, bool allergy_free, Time pickup, String notes, bool photo, bool rush, Integer rush_percent, bool paid, Integer discount, Integer price) -> instance
+    end
+
+    class Draft < Data
+      attr_reader form: OrderForm
+      attr_reader new: bool
+      attr_reader named: bool
+      attr_reader coming: bool
+      attr_reader changed: bool
+      attr_reader cautions: Array[caution]
+      attr_reader anew: caution?
+      def self.new: (form: OrderForm, new: bool, named: bool, coming: bool, changed: bool, cautions: Array[caution], anew: caution?) -> instance
+                  | (OrderForm form, bool new, bool named, bool coming, bool changed, Array[caution] cautions, caution? anew) -> instance
+    end
+
+    class Regular < Data
+      attr_reader id: String
+      attr_reader name: String
+      attr_reader phone: String
+      attr_reader orders: Integer
+      def self.new: (id: String, name: String, phone: String, orders: Integer) -> instance
+                  | (String id, String name, String phone, Integer orders) -> instance
+    end
+
+    class ShowpieceForm < Data
+      attr_reader cake: CakeForm
+      attr_reader new: bool
+      attr_reader name: String
+      attr_reader changed: bool
+      attr_reader trouble: Trouble?
+      def self.new: (cake: CakeForm, new: bool, name: String, changed: bool, trouble: Trouble?) -> instance
+                  | (CakeForm cake, bool new, String name, bool changed, Trouble? trouble) -> instance
+    end
+
+    class GoneBy < Data
+      attr_reader pickup: Time
+      def self.new: (Time pickup) -> instance
+                  | (pickup: Time) -> instance
+    end
+
+    # What Cautions gives.
+    type caution = Caution | Disagreement | Namesake | Allergy | Doubt | NoRecipe | Crowding | GoneBy
+
+    class Reason < Data
+      attr_reader kind: Symbol
+      attr_reader detail: (String | Integer)?
+      def self.new: (kind: Symbol, ?detail: (String | Integer)?) -> instance
+      def initialize: (kind: Symbol, ?detail: (String | Integer)?) -> void
+    end
+
+    class Trouble < Data
+      attr_reader kind: Symbol
+      attr_reader about: String
+      def self.new: (kind: Symbol, ?about: String) -> instance
+      def initialize: (kind: Symbol, ?about: String) -> void
+    end
+
+    class Brought < Data
+      attr_reader fresh: Array[String]
+      attr_reader allergens: Array[String]
+      attr_reader unsaid: Array[String]
+      def self.new: (Array[String] fresh, Array[String] allergens, Array[String] unsaid) -> instance
+                  | (fresh: Array[String], allergens: Array[String], unsaid: Array[String]) -> instance
+    end
+
+    class CustomerForm < Data
+      attr_reader name: String
+      attr_reader phone: String
+      attr_reader allergies: Array[String]
+      attr_reader complete: bool
+      attr_reader changed: bool
+      def self.new: (name: String, phone: String, allergies: Array[String], complete: bool, changed: bool) -> instance
+    end
+
+    class PackageLine < Data
+      attr_reader one: String
+      attr_reader several: String
+      attr_reader holds: (Integer | Float)?
+      attr_reader unread: String?
+      def self.new: (one: String, several: String, holds: (Integer | Float)?, unread: String?) -> instance
+                  | (String one, String several, (Integer | Float)? holds, String? unread) -> instance
+    end
+
+    class IngredientForm < Data
+      attr_reader new: bool
+      attr_reader name: String
+      attr_reader unit: String
+      attr_reader place: String
+      attr_reader room: (Integer | Float)?
+      attr_reader room_unread: String?
+      attr_reader contains: Array[String]
+      attr_reader harmless: bool
+      attr_reader packages: Array[PackageLine]
+      attr_reader trouble: Trouble?
+      attr_reader droppable: bool
+      def self.new: (new: bool, name: String, unit: String, place: String, room: (Integer | Float)?, room_unread: String?, contains: Array[String], harmless: bool, packages: Array[PackageLine], trouble: Trouble?, droppable: bool) -> instance
+                  | (bool new, String name, String unit, String place, (Integer | Float)? room, String? room_unread, Array[String] contains, bool harmless, Array[PackageLine] packages, Trouble? trouble, bool droppable) -> instance
+    end
+
+    class RecipeLine < Data
+      attr_reader name: String
+      attr_reader amount: (Integer | Float)?
+      attr_reader unit: String
+      attr_reader unread: String?
+      attr_reader known: bool
+      def self.new: (name: String, amount: (Integer | Float)?, unit: String, unread: String?, known: bool) -> instance
+                  | (String name, (Integer | Float)? amount, String unit, String? unread, bool known) -> instance
+    end
+
+    class RecipeForm < Data
+      attr_reader new: bool
+      attr_reader name: String
+      attr_reader inches: (Integer | Float)?
+      attr_reader inches_unread: String?
+      attr_reader contains: Array[String]
+      attr_reader steps: Array[String]
+      attr_reader lines: Array[RecipeLine]
+      attr_reader along: Brought
+      attr_reader ingredients: Array[String]
+      attr_reader trouble: Trouble?
+      def self.new: (new: bool, name: String, inches: (Integer | Float)?, inches_unread: String?, contains: Array[String], steps: Array[String], lines: Array[RecipeLine], along: Brought, ingredients: Array[String], trouble: Trouble?) -> instance
+                  | (bool new, String name, (Integer | Float)? inches, String? inches_unread, Array[String] contains, Array[String] steps, Array[RecipeLine] lines, Brought along, Array[String] ingredients, Trouble? trouble) -> instance
+    end
+
+    class ContactQuestion < Data
+      attr_reader kind: Symbol
+      attr_reader name: String
+      attr_reader choices: Array[[String, String]]
+      attr_reader changes: Array[[Symbol, String, String]]
+      def self.new: (kind: Symbol, name: String, ?choices: Array[[String, String]], ?changes: Array[[Symbol, String, String]]) -> instance
+      def initialize: (kind: Symbol, name: String, ?choices: Array[[String, String]], ?changes: Array[[Symbol, String, String]]) -> void
+    end
+
+    class Cake < Data
+      attr_reader tiers: Integer
+      attr_reader shape: String
+      attr_reader odd_sizes: String
+      attr_reader flavors: Array[String]
+      attr_reader message: String
+      attr_reader contains: Array[String]
+      attr_reader unsaid: Array[String]
+      def self.new: (Integer tiers, String shape, String odd_sizes, Array[String] flavors, String message, Array[String] contains, Array[String] unsaid) -> instance
+                  | (tiers: Integer, shape: String, odd_sizes: String, flavors: Array[String], message: String, contains: Array[String], unsaid: Array[String]) -> instance
+    end
+
+    class ToFind < Data
+      attr_reader label: String
+      attr_reader tiers: Integer
+      attr_reader shape: String
+      attr_reader odd_sizes: String
+      attr_reader flavors: Array[String]
+      def self.new: (String label, Integer tiers, String shape, String odd_sizes, Array[String] flavors) -> instance
+                  | (label: String, tiers: Integer, shape: String, odd_sizes: String, flavors: Array[String]) -> instance
+    end
+
+    class Pickup < Data
+      attr_reader order: String
+      attr_reader found: ToFind
+      attr_reader starts: Time
+      attr_reader ends: Time
+      def self.new: (String order, ToFind found, Time starts, Time ends) -> instance
+                  | (order: String, found: ToFind, starts: Time, ends: Time) -> instance
+    end
+
+    class Payment < Data
+      attr_reader taker: Worker?
+      attr_reader cents: Integer
+      def self.new: (Worker? taker, Integer cents) -> instance
+                  | (taker: Worker?, cents: Integer) -> instance
+    end
+
+    class Begins < Data
+      attr_reader at: Time
+      attr_reader another_day: bool
+      attr_reader done: bool
+      def self.new: (Time at, bool another_day, bool done) -> instance
+                  | (at: Time, another_day: bool, done: bool) -> instance
+    end
+
+    class DayTold < Data
+      attr_reader date: Date
+      attr_reader tiers: Integer
+      attr_reader room: Integer
+      attr_reader full: bool
+      attr_reader tight_at: Integer
+      def self.new: (Date date, Integer tiers, Integer room, bool full, Integer tight_at) -> instance
+                  | (date: Date, tiers: Integer, room: Integer, full: bool, tight_at: Integer) -> instance
+    end
+
+    class PastOrder < Data
+      attr_reader pickup: Time
+      attr_reader cake: Cake
+      attr_reader price: Integer
+      attr_reader received: Integer
+      attr_reader owed: Integer
+      def self.new: (Time pickup, Cake cake, Integer price, Integer received, Integer owed) -> instance
+                  | (pickup: Time, cake: Cake, price: Integer, received: Integer, owed: Integer) -> instance
+    end
+
+    class KnownCustomer < Data
+      attr_reader name: String
+      attr_reader phone: String
+      attr_reader allergies: Array[String]
+      attr_reader orders: Array[PastOrder]
+      attr_reader before: Integer
+      def self.new: (String name, String phone, Array[String] allergies, Array[PastOrder] orders, Integer before) -> instance
+                  | (name: String, phone: String, allergies: Array[String], orders: Array[PastOrder], before: Integer) -> instance
+    end
+
+    class Recipe < Data
+      attr_reader name: String
+      attr_reader inches: String
+      attr_reader contains: Array[String]
+      attr_reader unsaid: Array[String]
+      attr_reader takes: Array[Takes]
+      attr_reader steps: Array[String]
+      def self.new: (String name, String inches, Array[String] contains, Array[String] unsaid, Array[Takes] takes, Array[String] steps) -> instance
+                  | (name: String, inches: String, contains: Array[String], unsaid: Array[String], takes: Array[Takes], steps: Array[String]) -> instance
+    end
+
+    class Idea < Data
+      attr_reader name: String
+      attr_reader cake: Cake
+      attr_reader price: Integer
+      def self.new: (String name, Cake cake, Integer price) -> instance
+                  | (name: String, cake: Cake, price: Integer) -> instance
+    end
+
+    class DateStep < Data
+      attr_reader step: Integer
+      attr_reader kind: Symbol
+      attr_reader date: Date
+      attr_reader orders: Integer
+      def self.new: (Integer step, Symbol kind, Date date, Integer orders) -> instance
+                  | (step: Integer, kind: Symbol, date: Date, orders: Integer) -> instance
+    end
+
+    class DateOrder < Data
+      attr_reader step: String
+      attr_reader pickup: Time
+      attr_reader customer: String
+      def self.new: (String step, Time pickup, String customer) -> instance
+                  | (step: String, pickup: Time, customer: String) -> instance
+    end
+
+    class Shelf < Data
+      attr_reader id: String
+      attr_reader name: String
+      attr_reader unit: String
+      attr_reader place: Array[String]
+      attr_reader on_shelf: (Integer | Float)
+      attr_reader left: (Integer | Float)
+      attr_reader level: Float
+      attr_reader low: bool
+      attr_reader low_at: Float
+      attr_reader nothing_at: Float
+      def self.new: (String id, String name, String unit, Array[String] place, (Integer | Float) on_shelf, (Integer | Float) left, Float level, bool low, Float low_at, Float nothing_at) -> instance
+                  | (id: String, name: String, unit: String, place: Array[String], on_shelf: (Integer | Float), left: (Integer | Float), level: Float, low: bool, low_at: Float, nothing_at: Float) -> instance
+    end
+
+    class Package < Data
+      attr_reader several: String
+      attr_reader holds: (Integer | Float)
+      def self.new: (String several, (Integer | Float) holds) -> instance
+                  | (several: String, holds: (Integer | Float)) -> instance
+    end
+
+    class Taker < Data
+      attr_reader order: Order
+      attr_reader amount: (Integer | Float)
+      def self.new: (order: Order, amount: (Integer | Float)) -> instance
+                  | (Order order, (Integer | Float) amount) -> instance
+    end
+
+    class ShelfTold < Data
+      attr_reader shelf: Shelf
+      attr_reader room: (Integer | Float)
+      attr_reader packages: Array[Package]
+      attr_reader contains: Array[String]?
+      attr_reader takers: Array[Taker]
+      def self.new: (Shelf shelf, (Integer | Float) room, Array[Package] packages, Array[String]? contains, Array[Taker] takers) -> instance
+                  | (shelf: Shelf, room: (Integer | Float), packages: Array[Package], contains: Array[String]?, takers: Array[Taker]) -> instance
+    end
+
+    class ShelfEntry < Data
+      attr_reader name: String
+      attr_reader unit: String
+      attr_reader packages: Array[Package]
+      attr_reader way: Symbol
+      attr_reader before: (Integer | Float)
+      attr_reader after: (Integer | Float)
+      attr_reader begun: bool
+      attr_reader complete: bool
+      attr_reader unread: String?
+      def self.new: (String name, String unit, Array[Package] packages, Symbol way, (Integer | Float) before, (Integer | Float) after, bool begun, bool complete, String? unread) -> instance
+                  | (name: String, unit: String, packages: Array[Package], way: Symbol, before: (Integer | Float), after: (Integer | Float), begun: bool, complete: bool, unread: String?) -> instance
+    end
+
+    class Pantry < Data
+      attr_reader shelves: Array[Shelf]
+      attr_reader places: Hash[Array[String]?, Array[Shelf]]
+      attr_reader low: Integer
+      attr_reader selected: ShelfTold?
+      attr_reader droppable: bool
+      attr_reader may_change: bool
+      attr_reader coming: bool
+      def self.new: (shelves: Array[Shelf], places: Hash[Array[String]?, Array[Shelf]], low: Integer, selected: ShelfTold?, droppable: bool, may_change: bool, coming: bool) -> instance
+                  | (Array[Shelf] shelves, Hash[Array[String]?, Array[Shelf]] places, Integer low, ShelfTold? selected, bool droppable, bool may_change, bool coming) -> instance
+    end
+
+    class Takes < Data
+      attr_reader name: String
+      attr_reader amount: (Integer | Float)
+      attr_reader unit: String
+      def self.new: (String name, (Integer | Float) amount, String unit) -> instance
+                  | (name: String, amount: (Integer | Float), unit: String) -> instance
+    end
+
+    class Tint < Data
+      attr_reader red: Float
+      attr_reader green: Float
+      attr_reader blue: Float
+      attr_reader dark: bool
+      def self.new: (Float red, Float green, Float blue, bool dark) -> instance
+                  | (red: Float, green: Float, blue: Float, dark: bool) -> instance
+    end
+
+    class Piece < Data
+      attr_reader words: String
+      attr_reader tint: Tint?
+      attr_reader size: Float
+      attr_reader bold: bool
+      attr_reader italic: bool
+      attr_reader underline: bool
+      def self.new: (String words, Tint? tint, Float size, bool bold, bool italic, bool underline) -> instance
+                  | (words: String, tint: Tint?, size: Float, bold: bool, italic: bool, underline: bool) -> instance
+    end
+
+    class Look < Data
+      attr_reader tiers: Integer
+      attr_reader tier_inches: Array[(Float | Integer)]
+      attr_reader round: bool
+      attr_reader shape: String
+      attr_reader flavors: Array[String]
+      attr_reader icing: Tint
+      attr_reader piping: Integer
+      attr_reader message: String
+      attr_reader font: String
+      attr_reader pieces: Array[Piece]
+      def self.new: (Integer tiers, Array[(Float | Integer)] tier_inches, bool round, String shape, Array[String] flavors, Tint icing, Integer piping, String message, String font, Array[Piece] pieces) -> instance
+                  | (tiers: Integer, tier_inches: Array[(Float | Integer)], round: bool, shape: String, flavors: Array[String], icing: Tint, piping: Integer, message: String, font: String, pieces: Array[Piece]) -> instance
+    end
+
+    class Order < Data
+      attr_reader id: String
+      attr_reader customer: String
+      attr_reader pickup: Time
+      attr_reader stage: String
+      attr_reader canceled: bool
+      attr_reader rush: bool
+      attr_reader price: Integer
+      attr_reader paid: bool
+      attr_reader look: Look
+      def self.new: (String id, String customer, Time pickup, String stage, bool canceled, bool rush, Integer price, bool paid, Look look) -> instance
+                  | (id: String, customer: String, pickup: Time, stage: String, canceled: bool, rush: bool, price: Integer, paid: bool, look: Look) -> instance
+    end
+
+    class Batch < Data
+      attr_reader order: Order
+      attr_reader kind: String?
+      attr_reader amount: Integer?
+      attr_reader left: Integer
+      attr_reader progress: Float
+      def self.new: (Order order, String? kind, Integer? amount, Integer left, Float progress) -> instance
+                  | (order: Order, kind: String?, amount: Integer?, left: Integer, progress: Float) -> instance
+    end
+
+    class OvenPart < Data
+      attr_reader kind: String
+      attr_reader amount: Integer?
+      attr_reader common: Array[Integer]
+      attr_reader offers: Array[Integer?]
+      def self.new: (String kind, Integer? amount, Array[Integer] common, Array[Integer?] offers) -> instance
+                  | (kind: String, amount: Integer?, common: Array[Integer], offers: Array[Integer?]) -> instance
+    end
+
+    class PlanTask < Data
+      attr_reader kind: String
+      attr_reader at: Time
+      attr_reader done: bool
+      attr_reader order: Order
+      def self.new: (String kind, Time at, bool done, Order order) -> instance
+                  | (kind: String, at: Time, done: bool, order: Order) -> instance
+    end
+
+    class CustomerInList < Data
+      attr_reader id: String
+      attr_reader name: String
+      attr_reader phone: String
+      attr_reader allergies: Array[String]
+      attr_reader orders: Integer
+      attr_reader latest: Time?
+      def self.new: (String id, String name, String phone, Array[String] allergies, Integer orders, Time? latest) -> instance
+                  | (id: String, name: String, phone: String, allergies: Array[String], orders: Integer, latest: Time?) -> instance
+    end
+
+    class FlavorInList < Data
+      attr_reader id: String
+      attr_reader name: String
+      attr_reader contains: Array[String]
+      attr_reader unsaid: Array[String]
+      attr_reader takes: Array[Takes]
+      def self.new: (String id, String name, Array[String] contains, Array[String] unsaid, Array[Takes] takes) -> instance
+                  | (id: String, name: String, contains: Array[String], unsaid: Array[String], takes: Array[Takes]) -> instance
+    end
+
+    class IdeaInList < Data
+      attr_reader id: String
+      attr_reader name: String
+      attr_reader cake: Cake
+      attr_reader look: Look
+      def self.new: (String id, String name, Cake cake, Look look) -> instance
+                  | (id: String, name: String, cake: Cake, look: Look) -> instance
+    end
+
+    class Setting < Data
+      attr_reader name: Symbol
+      attr_reader number: (Integer | Float)
+      attr_reader lowest: Integer
+      attr_reader highest: Integer
+      attr_reader money: bool
+      def self.new: (name: Symbol, number: (Integer | Float), lowest: Integer, highest: Integer, money: bool) -> instance
+                  | (Symbol name, (Integer | Float) number, Integer lowest, Integer highest, bool money) -> instance
+    end
+
+    class Reminders < Data
+      attr_reader cakes: bool
+      attr_reader pickups: bool
+      attr_reader minutes: Integer
+      attr_reader possible: bool
+      attr_reader refused: bool
+      attr_reader shared: bool
+      attr_reader sample: bool
+      def self.new: (cakes: bool, pickups: bool, minutes: Integer, possible: bool, refused: bool, shared: bool, sample: bool) -> instance
+                  | (bool cakes, bool pickups, Integer minutes, bool possible, bool refused, bool shared, bool sample) -> instance
+    end
+
+    class Due < Data
+      attr_reader id: String
+      attr_reader order: String
+      attr_reader customer: String
+      attr_reader title: String
+      attr_reader text: String
+      attr_reader answers: Array[String]
+      def self.new: (id: String, order: String, customer: String, title: String, text: String, answers: Array[String]) -> instance
+                  | (String id, String order, String customer, String title, String text, Array[String] answers) -> instance
+    end
+
+    class PickupCalendar < Data
+      attr_reader owner: bool
+      attr_reader possible: bool
+      attr_reader on: bool
+      attr_reader refused: bool
+      attr_reader unasked: bool
+      attr_reader state: Symbol
+      attr_reader calendar: Calendar?
+      attr_reader calendars: Array[Calendar]
+      def self.new: (owner: bool, possible: bool, on: bool, refused: bool, unasked: bool, state: Symbol, calendar: Calendar?, calendars: Array[Calendar]) -> instance
+                  | (bool owner, bool possible, bool on, bool refused, bool unasked, Symbol state, Calendar? calendar, Array[Calendar] calendars) -> instance
+    end
+
+    class Calendar < Data
+      attr_reader id: String
+      attr_reader title: String
+      attr_reader account: String
+      def self.new: (id: String, title: String, account: String) -> instance
+                  | (String id, String title, String account) -> instance
+    end
+
+    class HelpPage < Data
+      attr_reader path: String
+      attr_reader title: String
+      attr_reader summary: String
+      def self.new: (path: String, title: String, summary: String) -> instance
+                  | (String path, String title, String summary) -> instance
+    end
+
+    class News < Data
+      attr_reader kind: Symbol
+      attr_reader urgent: bool
+      attr_reader orders: Integer
+      attr_reader waiting: Integer
+      attr_reader stuck: Integer
+      attr_reader ready: bool
+      def self.new: (kind: Symbol, urgent: bool, orders: Integer, waiting: Integer, stuck: Integer, ready: bool) -> instance
+                  | (Symbol kind, bool urgent, Integer orders, Integer waiting, Integer stuck, bool ready) -> instance
+    end
+
+    class Colleague < Data
+      attr_reader name: String
+      attr_reader owner: bool
+      attr_reader may_change: bool
+      def self.new: (name: String, owner: bool, may_change: bool) -> instance
+                  | (String name, bool owner, bool may_change) -> instance
+    end
+
+    class People < Data
+      attr_reader owner: bool
+      attr_reader possible: bool
+      attr_reader alone: bool
+      attr_reader may_change: bool
+      attr_reader others: Array[Colleague]
+      attr_reader hindrance: Symbol?
+      attr_reader ends_for_others: bool
+      attr_reader name: String
+      attr_reader nameless: bool
+      attr_reader bakery: String
+      attr_reader company: Hash[String, bool]
+      attr_reader place: [String, String]?
+      def self.new: (owner: bool, possible: bool, alone: bool, may_change: bool, others: Array[Colleague], hindrance: Symbol?, ends_for_others: bool, name: String, nameless: bool, bakery: String, company: Hash[String, bool], place: [String, String]?) -> instance
+                  | (bool owner, bool possible, bool alone, bool may_change, Array[Colleague] others, Symbol? hindrance, bool ends_for_others, String name, bool nameless, String bakery, Hash[String, bool] company, [String, String]? place) -> instance
+    end
+
+    class AtWork < Data
+      attr_reader name: String
+      attr_reader may_change: bool
+      attr_reader changed_order: String?
+      def self.new: (name: String, may_change: bool, changed_order: String?) -> instance
+    end
+
+    class Forgetting < Data
+      attr_reader customer: String
+      attr_reader name: String
+      attr_reader possible: bool
+      attr_reader pickup: Time?
+      def self.new: (customer: String, name: String, possible: bool, pickup: Time?) -> instance
+    end
+
+    class Unopened < Data
+      attr_reader kind: Symbol
+      attr_reader reason: Reason
+      attr_reader place: String?
+      attr_reader aside: String?
+      def self.new: (kind: Symbol, reason: Reason, place: String?, aside: String?) -> instance
+                  | (Symbol kind, Reason reason, String? place, String? aside) -> instance
+    end
+
+    class Place < Data
+      attr_reader id: String?
+      attr_reader name: String
+      attr_reader here: bool
+      def self.new: (id: String?, name: String, here: bool) -> instance
+                  | (String? id, String name, bool here) -> instance
+    end
+
+    class Word < Data
+      attr_reader name: String
+      attr_reader out: bool
+      attr_reader lost: Array[[String, Time]]
+      def self.new: (name: String, out: bool, lost: Array[[String, Time]]) -> instance
+                  | (String name, bool out, Array[[String, Time]] lost) -> instance
+    end
+
+    class Copy < Data
+      attr_reader kind: Symbol
+      attr_reader more: bool
+      attr_reader done: Float
+      attr_reader fetching: bool
+      attr_reader files: [Integer, Integer]?
+      attr_reader locked: bool
+      attr_reader trouble: Reason?
+      attr_reader wrong_password: bool
+      def self.new: (kind: Symbol, more: bool, done: Float, fetching: bool, files: [Integer, Integer]?, locked: bool, trouble: Reason?, wrong_password: bool) -> instance
+                  | (Symbol kind, bool more, Float done, bool fetching, [Integer, Integer]? files, bool locked, Reason? trouble, bool wrong_password) -> instance
+    end
+
+    class Baking < Data
+      attr_reader now: Time
+      attr_reader racks: Array[Batch]
+      attr_reader next_out: Batch?
+      attr_reader takes: Array[String]
+      attr_reader parts: Array[OvenPart]
+      def self.new: (now: Time, racks: Array[Batch], next_out: Batch?, takes: Array[String], parts: Array[OvenPart]) -> instance
+                  | (Time now, Array[Batch] racks, Batch? next_out, Array[String] takes, Array[OvenPart] parts) -> instance
+    end
+
+    class Oven < Data
+      attr_reader baking: Baking
+      attr_reader waiting: Array[Order]
+      attr_reader there: Array[String]
+      def self.new: (baking: Baking, waiting: Array[Order], there: Array[String]) -> instance
+                  | (Baking baking, Array[Order] waiting, Array[String] there) -> instance
+    end
+
+    class Plan < Data
+      attr_reader day: DayTold
+      attr_reader today: Date
+      attr_reader pickup: Time
+      attr_reader orders: Array[[Order, Hash[String, Begins]]]
+      attr_reader tasks: Array[String]
+      attr_reader days: Array[DayTold]
+      attr_reader may_change: bool
+      attr_reader coming: bool
+      def self.new: (day: DayTold, today: Date, pickup: Time, orders: Array[[Order, Hash[String, Begins]]], tasks: Array[String], days: Array[DayTold], may_change: bool, coming: bool) -> instance
+                  | (DayTold day, Date today, Time pickup, Array[[Order, Hash[String, Begins]]] orders, Array[String] tasks, Array[DayTold] days, bool may_change, bool coming) -> instance
+    end
+
+    class PlanSheet < Data
+      attr_reader day: DayTold
+      attr_reader tasks: Array[PlanTask]
+      def self.new: (day: DayTold, tasks: Array[PlanTask]) -> instance
+                  | (DayTold day, Array[PlanTask] tasks) -> instance
+    end
+
+    class Marks < Data
+      attr_reader full: Hash[Date, bool]
+      attr_reader changed: Array[Date]
+      def self.new: (full: Hash[Date, bool], changed: Array[Date]) -> instance
+                  | (Hash[Date, bool] full, Array[Date] changed) -> instance
+    end
+
+    class Today < Data
+      attr_reader now: Time
+      attr_reader headline: News?
+      attr_reader stages: Array[[String, Array[Order]]]
+      attr_reader unopened: bool
+      attr_reader may_change: bool
+      attr_reader to_come: bool
+      attr_reader arriving: News?
+      def self.new: (now: Time, headline: News?, stages: Array[[String, Array[Order]]], unopened: bool, may_change: bool, to_come: bool, arriving: News?) -> instance
+                  | (Time now, News? headline, Array[[String, Array[Order]]] stages, bool unopened, bool may_change, bool to_come, News? arriving) -> instance
+    end
+
+    class Flavors < Data
+      attr_reader all: Array[FlavorInList]
+      attr_reader selected: Recipe?
+      attr_reader droppable: bool
+      attr_reader may_change: bool
+      attr_reader coming: bool
+      def self.new: (all: Array[FlavorInList], selected: Recipe?, droppable: bool, may_change: bool, coming: bool) -> instance
+                  | (Array[FlavorInList] all, Recipe? selected, bool droppable, bool may_change, bool coming) -> instance
+    end
+
+    class Customers < Data
+      attr_reader found: Array[String]
+      attr_reader selected: KnownCustomer?
+      attr_reader may_change: bool
+      attr_reader coming: bool
+      def self.new: (found: Array[String], selected: KnownCustomer?, may_change: bool, coming: bool) -> instance
+                  | (Array[String] found, KnownCustomer? selected, bool may_change, bool coming) -> instance
+    end
+
+    class Showpieces < Data
+      attr_reader all: Array[IdeaInList]
+      attr_reader selected: Idea?
+      attr_reader may_change: bool
+      attr_reader coming: bool
+      def self.new: (all: Array[IdeaInList], selected: Idea?, may_change: bool, coming: bool) -> instance
+                  | (Array[IdeaInList] all, Idea? selected, bool may_change, bool coming) -> instance
+    end
+
+    class Dates < Data
+      attr_reader lines: Array[DateStep | DateOrder]
+      attr_reader may_change: bool
+      attr_reader coming: bool
+      def self.new: (lines: Array[DateStep | DateOrder], may_change: bool, coming: bool) -> instance
+                  | (Array[DateStep | DateOrder] lines, bool may_change, bool coming) -> instance
+    end
+
+    class OrderBook < Data
+      attr_reader part: String
+      attr_reader parts: Hash[String, Integer]
+      attr_reader found: Array[String]
+      attr_reader cents: Integer
+      attr_reader sorts: Array[String]
+      attr_reader stages: Array[String]
+      attr_reader searching: bool
+      attr_reader unopened: bool
+      attr_reader may_change: bool
+      attr_reader coming: bool
+      def self.new: (part: String, parts: Hash[String, Integer], found: Array[String], cents: Integer, sorts: Array[String], stages: Array[String], searching: bool, unopened: bool, may_change: bool, coming: bool) -> instance
+                  | (String part, Hash[String, Integer] parts, Array[String] found, Integer cents, Array[String] sorts, Array[String] stages, bool searching, bool unopened, bool may_change, bool coming) -> instance
+    end
+
+    class OrderSearch < Data
+      attr_reader part: String
+      attr_reader parts: Array[String]
+      attr_reader days: Hash[Date, Array[Order]]
+      attr_reader count: Integer?
+      attr_reader most: Integer
+      attr_reader today: Date
+      attr_reader completing: Array[String]
+      attr_reader searching: bool
+      attr_reader unopened: bool
+      attr_reader may_change: bool
+      attr_reader coming: bool
+      def self.new: (part: String, parts: Array[String], days: Hash[Date, Array[Order]], count: Integer?, most: Integer, today: Date, completing: Array[String], searching: bool, unopened: bool, may_change: bool, coming: bool) -> instance
+                  | (String part, Array[String] parts, Hash[Date, Array[Order]] days, Integer? count, Integer most, Date today, Array[String] completing, bool searching, bool unopened, bool may_change, bool coming) -> instance
+    end
+
+    class Names < Data
+      attr_reader all: Array[String]
+      attr_reader chosen: Array[String]
+      attr_reader standing: Array[String]
+      attr_reader strange: String?
+      attr_reader completing: Array[String]
+      def self.new: (all: Array[String], chosen: Array[String], standing: Array[String], strange: String?, completing: Array[String]) -> instance
+                  | (Array[String] all, Array[String] chosen, Array[String] standing, String? strange, Array[String] completing) -> instance
+    end
+
+    class Settings < Data
+      attr_reader name: String
+      attr_reader sample: bool
+      attr_reader work: Array[Setting]
+      attr_reader prices: Array[Setting]
+      attr_reader rush: Setting
+      def self.new: (name: String, sample: bool, work: Array[Setting], prices: Array[Setting], rush: Setting) -> instance
+                  | (String name, bool sample, Array[Setting] work, Array[Setting] prices, Setting rush) -> instance
+    end
+
+    class Sharing < Data
+      attr_reader news: News?
+      attr_reader headline: News?
+      attr_reader only_to_look: bool
+      attr_reader busy: bool
+      attr_reader longest_look: Integer
+      def self.new: (news: News?, headline: News?, only_to_look: bool, busy: bool, longest_look: Integer) -> instance
+                  | (News? news, News? headline, bool only_to_look, bool busy, Integer longest_look) -> instance
+    end
+
+    class Opening < Data
+      attr_reader takes_long: bool
+      attr_reader open: bool
+      attr_reader places: Array[Place]
+      attr_reader place: String?
+      attr_reader copyable: bool
+      attr_reader lockable: bool
+      attr_reader opens_locked: bool
+      def self.new: (takes_long: bool, open: bool, places: Array[Place], place: String?, copyable: bool, lockable: bool, opens_locked: bool) -> instance
+                  | (bool takes_long, bool open, Array[Place] places, String? place, bool copyable, bool lockable, bool opens_locked) -> instance
+    end
+  end
+end

@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 setdef <kerrick@setdef.com>
+# SPDX-License-Identifier: MIT-0
+
+# outfit-rb's Ruby 4.1, by the number of its release. mise.lock has its checksum.
+# `mise lock github:outfit-rb/builds@NUMBER` moves both to a later release.
+# A version alone, since for anything more, such as an option, mise asks each new
+# checkout to be trusted, and `git check-commit` makes one for every run.
+[tools]
+"github:outfit-rb/builds" = "1.0.0"

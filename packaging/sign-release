@@ -1,0 +1,43 @@
+#!/bin/bash
+# Makes the Mac app of a release on one of GitHub's Macs, signs it, and has Apple notarize it. It
+# makes a keychain the default one, so don't run it on a Mac of yours: `rake mac` is for that.
+#
+# CERTIFICATE is a Developer ID Application certificate with its key, as a .p12 file in Base64, and
+# CERTIFICATE_PASSWORD its password. PROFILE is a Developer ID provisioning profile with the iCloud
+# container of the app, in Base64. NOTARY_ACCOUNT is an Apple Account, with NOTARY_PASSWORD, an
+# app-specific one, and NOTARY_TEAM. `packaging/set-up-signing` gives GitHub all of these.
+#
+# SPDX-FileCopyrightText: 2026 setdef <kerrick@setdef.com>
+# SPDX-License-Identifier: MIT-0
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if [ "${GITHUB_ACTIONS:-}" != true ]; then echo "packaging/sign-release is for GitHub Actions" >&2; exit 1; fi
+
+umask 077
+folder=$(mktemp -d "$RUNNER_TEMP/signing.XXXXXX")
+keychain=$folder/signing.keychain-db
+trap 'security delete-keychain "$keychain" || true; rm -rf "$folder"' EXIT
+
+password=$(openssl rand -hex 24)
+security create-keychain -p "$password" "$keychain"
+security set-keychain-settings -lut 3600 "$keychain"
+security unlock-keychain -p "$password" "$keychain"
+security list-keychains -d user -s "$keychain"
+security default-keychain -d user -s "$keychain"
+
+base64 --decode <<< "$CERTIFICATE" > "$folder/certificate.p12"
+security import "$folder/certificate.p12" -k "$keychain" -f pkcs12 -P "$CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+# Without this, macOS asks somebody at the screen whether codesign may use the key.
+security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+
+base64 --decode <<< "$PROFILE" > "$folder/cakery.provisionprofile"
+echo "Checking the login for Apple's notary service" >&2
+xcrun notarytool store-credentials notary --apple-id "$NOTARY_ACCOUNT" --password "$NOTARY_PASSWORD" --team-id "$NOTARY_TEAM"
+
+# What makes the app needs none of these.
+unset CERTIFICATE CERTIFICATE_PASSWORD PROFILE NOTARY_PASSWORD
+bundle exec rake "mac[Developer ID Application,$folder/cakery.provisionprofile,notary]"
+
+# As a Mac judges the app that somebody downloaded.
+xcrun stapler validate dist/Cakery-arm64-darwin.dmg
+spctl --assess --type execute --verbose dist/Cakery-arm64-darwin/Cakery.app

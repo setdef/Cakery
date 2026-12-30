@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2026 setdef <kerrick@setdef.com>
+# SPDX-License-Identifier: MIT-0
+
+name: Build cop
+
+# Runs the failed jobs of a red trunk again. When they fail again, it finds the commit that broke
+# it, and reverts that.
+on:
+  workflow_run:
+    workflows: [Check]
+    types: [completed]
+  schedule:
+    - cron: "11,41 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  build-cop:
+    uses: setdef/Cutter/.github/workflows/build-cop.yml@ec38976c760b32d377d7d2c183455b301c24d24a # v3.1.0
+    permissions:
+      contents: write
+      actions: write
+      issues: write
+    with:
+      workflow: check.yml

@@ -1,0 +1,124 @@
+#!/bin/bash
+# Gives the project on GitHub what it signs releases of the Mac app with. An admin of the repository
+# runs it on a Mac whose keychain has the team's Developer ID Application certificate, once, and
+# again when the certificate or the profile runs out. It needs gh, logged in, Xcode, logged in to the
+# team, and XcodeGen:
+#
+#   packaging/set-up-signing APPLE_ACCOUNT CONTAINER
+#
+# APPLE_ACCOUNT is the address of an Apple Account in the team, and CONTAINER the app's iCloud
+# container. It asks for an app-specific password of that account. Everything goes into the
+# repository's environment `signing`, which trunk and the release branches alone can use.
+#
+# SPDX-FileCopyrightText: 2026 setdef <kerrick@setdef.com>
+# SPDX-License-Identifier: MIT-0
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if [ $# != 2 ]; then sed -n '2,13p' "$0" | cut -c3- >&2; exit 2; fi
+account=$1 container=$2
+repository=setdef/Cakery
+openssl=/usr/bin/openssl
+identifier=$(sed -n 's/^identifier "\(.*\)"$/\1/p' fledge.kdl)
+
+fail() { echo "set-up-signing: $1" >&2; exit 1; }
+for tool in gh xcodebuild xcodegen; do command -v "$tool" > /dev/null || fail "$tool isn't installed"; done
+[ "$(gh api "repos/$repository" --jq .permissions.admin)" = true ] || fail "gh isn't logged in as an admin of $repository"
+
+echo "An app-specific password lets GitHub ask Apple to notarize. Make one at https://account.apple.com, under Sign-In and Security." >&2
+read -rsp "App-specific password for $account: " password; echo >&2
+[[ $password =~ ^[a-z]{4}(-[a-z]{4}){3}$ ]] || fail "an app-specific password looks like abcd-efgh-ijkl-mnop"
+
+umask 077
+folder=$(mktemp -d)
+trap 'rm -rf "$folder"' EXIT
+
+echo "Taking the certificate out of the keychain. macOS asks you to allow it, once for each certificate that you sign with." >&2
+export pass; pass=$($openssl rand -hex 24)
+security export -k "$(security login-keychain | tr -d ' "')" -t identities -f pkcs12 -P "$pass" -o "$folder/all.p12"
+$openssl pkcs12 -in "$folder/all.p12" -passin env:pass -nodes -out "$folder/all.pem" 2> /dev/null
+# Each key and each certificate in a file of its own.
+awk -v folder="$folder" '/^-----BEGIN /{ inside = 1; n++; file = folder "/" n (/PRIVATE KEY/ ? ".key" : ".certificate") } inside { print > file } /^-----END /{ inside = 0; close(file) }' "$folder/all.pem"
+certificate=
+for file in "$folder"/*.certificate; do
+  if [[ $($openssl x509 -in "$file" -noout -subject) == *"Developer ID Application"* ]] && $openssl x509 -in "$file" -noout -checkend 2592000 > /dev/null; then certificate=$file; fi
+done
+[ -n "$certificate" ] || fail "the keychain has no Developer ID Application certificate that is good for another month"
+key=
+for file in "$folder"/*.key; do
+  if [ "$($openssl pkey -in "$file" -pubout)" = "$($openssl x509 -in "$certificate" -noout -pubkey)" ]; then key=$file; fi
+done
+[ -n "$key" ] || fail "the keychain lacks the key of the Developer ID Application certificate"
+team=$($openssl x509 -in "$certificate" -noout -subject -nameopt multiline | sed -n 's/^ *organizationalUnitName *= //p')
+# With Apple's own certificates, so that the chain is whole on any Mac.
+{ cat "$certificate"; security find-certificate -a -c "Developer ID Certification Authority" -p || true; } > "$folder/chain.pem"
+$openssl pkcs12 -export -inkey "$key" -in "$folder/chain.pem" -name "Developer ID Application" -passout env:pass -out "$folder/certificate.p12"
+
+echo "Having Xcode get a Developer ID profile for $identifier with $container" >&2
+mkdir "$folder/profile"
+cat > "$folder/profile/main.m" <<< 'int main(void) { return 0; }'
+cat > "$folder/profile/project.yml" <<YAML
+name: Profile
+targets:
+  Profile:
+    type: application
+    platform: macOS
+    deploymentTarget: "27.0"
+    sources: [main.m]
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      PRODUCT_BUNDLE_IDENTIFIER: $identifier
+      MARKETING_VERSION: "1.0"
+      CURRENT_PROJECT_VERSION: "1"
+      ENABLE_HARDENED_RUNTIME: YES
+      CODE_SIGN_STYLE: Automatic
+      DEVELOPMENT_TEAM: $team
+    entitlements:
+      path: Profile.entitlements
+      properties:
+        com.apple.developer.icloud-services: [CloudKit]
+        com.apple.developer.icloud-container-identifiers: [$container]
+        com.apple.developer.aps-environment: development
+YAML
+cat > "$folder/profile/export.plist" <<XML
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>method</key>
+	<string>developer-id</string>
+	<key>teamID</key>
+	<string>$team</string>
+	<key>signingStyle</key>
+	<string>automatic</string>
+	<key>iCloudContainerEnvironment</key>
+	<string>Production</string>
+</dict>
+</plist>
+XML
+(
+  cd "$folder/profile"
+  xcodegen generate --quiet
+  xcodebuild archive -project Profile.xcodeproj -scheme Profile -destination "generic/platform=macOS" -archivePath Profile.xcarchive -allowProvisioningUpdates > log 2>&1 &&
+    xcodebuild -exportArchive -archivePath Profile.xcarchive -exportPath out -exportOptionsPlist export.plist -allowProvisioningUpdates >> log 2>&1
+) || { grep -E 'error:' "$folder/profile/log" >&2 || tail -20 "$folder/profile/log" >&2; fail "Xcode couldn't make the profile"; }
+profile=$folder/profile/out/Profile.app/Contents/embedded.provisionprofile
+[ -f "$profile" ] || fail "Xcode signed without a profile"
+# Fledge signs with the certificate of this keychain, so the profile has to be for that one.
+security cms -D -i "$profile" -o "$folder/profile.plist"
+[[ $(plutil -convert xml1 -o - "$folder/profile.plist" | tr -d '[:space:]') == *"$($openssl x509 -in "$certificate" -outform DER | base64 | tr -d '[:space:]')"* ]] ||
+  fail "the profile that Xcode got is for another certificate"
+
+echo "Giving all of it to $repository on GitHub" >&2
+gh api --silent -X PUT "repos/$repository/environments/signing" --input - <<< '{"deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}'
+allowed=$(gh api "repos/$repository/environments/signing/deployment-branch-policies" --jq '.branch_policies[].name')
+for branch in trunk 'release/*'; do
+  grep -qxF "$branch" <<< "$allowed" || gh api --silent -X POST "repos/$repository/environments/signing/deployment-branch-policies" -f name="$branch"
+done
+keep() { gh secret set "$1" --repo "$repository" --env signing; }
+base64 -i "$folder/certificate.p12" | keep MAC_CERTIFICATE
+printf %s "$pass" | keep MAC_CERTIFICATE_PASSWORD
+base64 -i "$profile" | keep MAC_PROFILE
+printf %s "$account" | keep NOTARY_ACCOUNT
+printf %s "$password" | keep NOTARY_PASSWORD
+printf %s "$team" | keep NOTARY_TEAM
+echo "Done. The next release of $repository signs its Mac app."
