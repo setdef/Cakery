@@ -125,12 +125,41 @@ task :mac, %i[identity profile notary] do |_task, given|
   fledge("build", *options, "--out", File.expand_path("dist"), copy)
 end
 
-# Has Xcode build and sign the app for the devices of a team, and prints where it is.
-def sign_for_devices(team)
-  sh "xcodebuild", "-project", "dist/Cakery-ios/Cakery.xcodeproj", "-scheme", "Cakery", "-configuration", "Release",
+# Has Xcode do something with the project of the iPhone's app that is in a folder, for a team.
+def xcode(action, folder, team, *more)
+  sh "xcodebuild", "-project", "#{folder}/Cakery-ios/Cakery.xcodeproj", "-scheme", "Cakery", "-configuration", "Release",
      "-destination", "generic/platform=iOS", "-derivedDataPath", "tmp/xcode", "-allowProvisioningUpdates",
-     "DEVELOPMENT_TEAM=#{team}", "CODE_SIGN_STYLE=Automatic", "CODE_SIGN_IDENTITY=Apple Development", "build"
-  puts File.expand_path("tmp/xcode/Build/Products/Release-iphoneos/Cakery.app")
+     "DEVELOPMENT_TEAM=#{team}", "CODE_SIGN_STYLE=Automatic", *more, action
+end
+
+# Builds and signs it for the devices of a team, and gives the path of the app.
+def sign_for_devices(folder, team)
+  xcode("build", folder, team, "CODE_SIGN_IDENTITY=Apple Development")
+  File.expand_path("tmp/xcode/Build/Products/Release-iphoneos/Cakery.app")
+end
+
+# Makes what App Store Connect takes, or hands it over at once. Each build of a version needs a number that is higher than that of
+# the one before, so it is the time, in UTC.
+def give_to_the_store(folder, team, upload:)
+  rm_rf ["tmp/Cakery.xcarchive", "#{folder}/store"]
+  xcode("archive", folder, team, "-archivePath", "tmp/Cakery.xcarchive", "CURRENT_PROJECT_VERSION=#{Time.now.utc.strftime('%Y%m%d%H%M')}")
+  File.write("tmp/store.plist", <<~XML)
+    <?xml version="1.0" encoding="UTF-8"?>
+    <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+    <plist version="1.0">
+    <dict>
+    	<key>method</key>
+    	<string>app-store-connect</string>
+    	<key>destination</key>
+    	<string>#{upload ? 'upload' : 'export'}</string>
+    	<key>iCloudContainerEnvironment</key>
+    	<string>Production</string>
+    	<key>manageAppVersionAndBuildNumber</key>
+    	<false/>
+    </dict>
+    </plist>
+  XML
+  sh "xcodebuild", "-exportArchive", "-archivePath", "tmp/Cakery.xcarchive", "-exportPath", "#{folder}/store", "-exportOptionsPlist", "tmp/store.plist", "-allowProvisioningUpdates"
 end
 
 # Has the host of the app for iPhone and iPad share through a container.
@@ -153,16 +182,69 @@ def share_through(container, host)
   File.write("#{host}/project.yml", "#{File.read("#{host}/project.yml").chomp}\n        CODE_SIGN_ENTITLEMENTS: Cakery.entitlements\n")
 end
 
-desc "Write the Xcode project of the app for iPhone and iPad in dist/. Give a team to build and sign the app too, and an iCloud container of that team's, so that it shares."
-task :iphone, %i[team container] do |_task, given|
-  copy = copy_with_step_as_source("tmp/iphone")
+# Writes the Xcode project of the app for iPhone and iPad into a folder. The block gets the copy of the project that it is made of,
+# and gives the other files that the app has to know Apple's names of.
+def write_iphone_project(folder, container: nil, copy: "tmp/iphone")
+  copy_with_step_as_source(copy)
+  more = block_given? ? yield(copy) : []
   core = %w[core sample trial ios].map { |name| "lib/main/#{name}.rb" }
   parts = %w[bakery adapters storage devices screens/apple screens/ios].map { |name| "lib/#{name}" }
   # What the app has to know of Apple's frameworks.
-  sh "bundle", "exec", "step-facts", "#{copy}/packaging/iphone/Host/step_facts.m", "main.rb", *core, *parts
-  given.container ? share_through(given.container, "#{copy}/packaging/iphone") : warn_of_no_sharing("container")
-  fledge("ios", "project", "--out", File.expand_path("dist"), copy)
-  sign_for_devices(given.team) if given.team
+  sh "bundle", "exec", "step-facts", "#{copy}/packaging/iphone/Host/step_facts.m", "main.rb", *core, *parts, *more
+  container ? share_through(container, "#{copy}/packaging/iphone") : warn_of_no_sharing("container")
+  fledge("ios", "project", "--out", File.expand_path(folder), copy)
+end
+
+desc "Write the Xcode project of the app for iPhone and iPad in dist/. Give a team to build and sign the app too, and an iCloud container of that team's, so that it shares."
+task :iphone, %i[team container] do |_task, given|
+  write_iphone_project("dist", container: given.container)
+  puts sign_for_devices("dist", given.team) if given.team
+end
+
+desc "Make the app for TestFlight and the App Store in dist/store/, for a team and its iCloud container. With `upload`, hand it to App Store Connect, which has to have an entry for it."
+task :store, %i[team container upload] do |_task, given|
+  abort "Give a team and an iCloud container, as in rake 'store[TEAM,CONTAINER]'." unless given.team && given.container
+  write_iphone_project("dist", container: given.container)
+  give_to_the_store("dist", given.team, upload: given.upload == "upload")
+end
+
+# The files of test/ that one of them requires, and those that these require, itself included.
+def tests_with(file, found = [])
+  return found if found.include?(file) || !file.start_with?("test/")
+
+  found << file
+  File.read(file, encoding: "UTF-8").scan(/^\s*require_relative "([^"]+)"/).flatten.each { |name| tests_with("#{File.join(File.dirname(file), name).then { |path| Pathname(path).cleanpath }}.rb", found) }
+  found
+end
+
+# Has the app in a copy of the project begin with test/phone.rb, which then begins the app itself.
+def begin_with_tests(copy)
+  mv "#{copy}/main.rb", "#{copy}/app.rb"
+  File.write("#{copy}/main.rb", "require_relative \"test/support/said_at_once\"\nrequire_relative \"test/phone\"\n")
+  change = lambda do |file, from, to|
+    text = File.read("#{copy}/#{file}", encoding: "UTF-8")
+    abort "#{file} has no #{from}" unless text.include?(from)
+    File.write("#{copy}/#{file}", text.sub(from) { to })
+  end
+  change.call("test/phone.rb", 'require_relative "../main"', 'require_relative "../app"')
+  # An app has no gem of a group for development.
+  minitest = File.read("#{copy}/Gemfile", encoding: "UTF-8")[/^ +gem "minitest".*\n/] or abort "Gemfile has no line for Minitest"
+  change.call("Gemfile", minitest, "")
+  change.call("Gemfile", "group :development do", "#{minitest.strip}\ngroup :development do")
+  change.call("packaging/iphone/project.yml", "com.setdef.step.example.bakery.mobile", OnDevices::IDENTIFIER)
+end
+
+desc "Run test/phone.rb on each iPhone and iPad that is connected and unlocked, for a team. `only` is a pattern for the names of some tests."
+task :phone, %i[team only] do |_task, given|
+  require_relative "test/support/on_devices"
+  abort "Give a team, as in rake 'phone[TEAM]'." unless given.team
+  devices = OnDevices.connected
+  abort "No iPhone or iPad is connected." if devices.empty?
+  write_iphone_project("tmp/tests", copy: "tmp/iphone-tests") do |copy|
+    begin_with_tests(copy)
+    tests_with("test/phone.rb") + ["test/support/said_at_once.rb"]
+  end
+  OnDevices.new(sign_for_devices("tmp/tests", given.team), only: given.only).run(devices) or abort "Not every test passed on every device."
 end
 
 task default: %i[core reading step types]
