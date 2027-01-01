@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2027-01-01
+
 ### Added
 
 - Cakery, for the office of a bakery that makes custom cakes. This release is for a Mac with Apple silicon and macOS 27 or later.
@@ -18,3 +20,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Sharing of a bakery through iCloud, with your other Macs and with people whom you invite.
 - Reminders of cakes and pickups, and all pickups in a calendar.
 - Copies of the whole bakery, with a password if you want one.
+
+[Unreleased]: https://github.com/setdef/Cakery/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/setdef/Cakery/releases/tag/v0.1.0
