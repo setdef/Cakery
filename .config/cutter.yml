@@ -8,3 +8,7 @@ version-files:
   - path: fledge.kdl
     before: 'version "'
     after: '"'
+  # The address of the privacy policy, as it is in the version that somebody has.
+  - path: lib/adapters/opening/settings_presenter.rb
+    before: "/Cakery/blob/v"
+    after: "/PRIVACY.md"

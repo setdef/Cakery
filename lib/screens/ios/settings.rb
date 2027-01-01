@@ -71,7 +71,14 @@ module Bakery
           Named[:settings, :search] => search,
           Named[:settings, :icloud] => [*sharing, *people],
           Named[:settings, :everything_the_app_keeps] => [*copies, *sample],
+          Named[:settings, :privacy] => privacy,
           Named[:settings, :developer] => for_developers }.reject { |_, rows| rows.empty? }
+      end
+
+      # Apple has every app lead to its policy.
+      def privacy
+        privacy = @settings.privacy
+        [Remark.new(privacy.text), Link.new(privacy.title, leads: false, changes: false) { Kit.open_page(privacy.address) }]
       end
 
       # Whoever may only look finds it too.

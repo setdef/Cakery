@@ -1755,6 +1755,16 @@ class MacOSTest < Minitest::Test
     assert_equal "/Users/Shared", find(settings.tabs.child_view_controllers.object_at_index(2).view, Step::NSPathControl).url.path
   end
 
+  def test_about_cakery_leads_to_the_privacy_policy
+    privacy = Looking.at(desk.house.settings).privacy
+    credits = @office.credits
+
+    assert_includes credits.string.to_s, privacy.text
+    link = credits.attributes_at_index(credits.string.to_s.index(privacy.title), effective_range: nil)[Step::NSLinkAttributeName]
+
+    assert_equal privacy.address, link.absolute_string.to_s
+  end
+
   def test_the_sample_goes_from_the_menu
     choose("Cakery", "deleteSample:", @office)
 

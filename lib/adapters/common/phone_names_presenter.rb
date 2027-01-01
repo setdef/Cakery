@@ -160,6 +160,7 @@ module Bakery
           flavor: "Flavor",
           ingredient: "Ingredient",
           a_day: "A Day",
+          privacy: "Privacy",
           icloud: "iCloud",
           stay: "Stay",
           keep_what_i_have: "Keep What I Have",

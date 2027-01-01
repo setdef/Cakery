@@ -13,8 +13,12 @@ module Bakery
         first_tier: ["First tier", "dollars"], more_each_tier: ["More for each tier below", "dollars"], another_flavor: ["Another flavor", "dollars"], piping: ["Each level of piping, for a tier", "dollars"], rush: ["Rush", "percent of the work"]
       }.freeze
 
+      # The address has the version of the app. Cutter writes it for each release, as .config/cutter.yml says.
+      PRIVACY = ViewModels::Privacy.new(text: "setdef doesn’t collect any information through Cakery.", title: "Privacy Policy", address: "https://github.com/setdef/Cakery/blob/v0.1.0/PRIVACY.md")
+
       def initialize(shown)
         @shown = shown
+        shown.privacy = PRIVACY
         shown.about_prices = "An order keeps the prices of the day that it was taken."
       end
 

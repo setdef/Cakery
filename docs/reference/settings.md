@@ -64,3 +64,21 @@ Each device has its choice of these.
 **Kept in** is the folder that your bakery is in. A double click shows it in the Finder.
 
 </details>
+
+## Privacy
+
+setdef doesn't collect any information through Cakery. The link to the policy is here:
+
+<details>
+<summary>On a Mac</summary>
+
+Choose **Cakery > About Cakery**, and click **Privacy Policy**.
+
+</details>
+
+<details>
+<summary>On an iPhone or iPad</summary>
+
+Tap **Privacy Policy**, at the end of the settings.
+
+</details>

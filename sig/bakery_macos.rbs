@@ -2085,6 +2085,7 @@ module Bakery
       def show_settings: (untyped sender) -> void
       def show_timer: (untyped sender) -> void
       def show_about: (untyped) -> void
+      def credits: () -> Step::NSMutableAttributedString
       def validate_menu_item: (untyped item) -> bool
       def validate_toolbar_item: (untyped item) -> bool
       def put_in: (String id) -> void

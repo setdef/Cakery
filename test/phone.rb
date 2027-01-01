@@ -2545,6 +2545,21 @@ class PhoneTest < Minitest::Test
     assert_kind_of Bakery::IOS::FormScreen, sheet
   end
 
+  def test_the_settings_lead_to_the_privacy_policy
+    opened = []
+    opening = Bakery::IOS::Kit.method(:open_page)
+    Bakery::IOS::Kit.define_singleton_method(:open_page) { |address| opened << address }
+    @tabs.show_settings
+    wait(0.8)
+    privacy = Looking.at(@counter.house.settings).privacy
+    follow(privacy.title)
+
+    assert_includes texts(sheet), privacy.text
+    assert_equal [privacy.address], opened
+  ensure
+    Bakery::IOS::Kit.define_singleton_method(:open_page, opening) if opening
+  end
+
   def test_a_result_of_the_search_shows_its_customer_and_its_showpiece
     @tabs.show_customer(order("Tobias Marsh").customer.id)
     wait(0.8)

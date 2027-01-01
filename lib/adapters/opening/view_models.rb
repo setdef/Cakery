@@ -4,7 +4,12 @@ module Bakery
   module ViewModels
     # How the bakery works, for its staff to change: what it is called, whether it has some of the sample, a Setting for each number of how
     # much there is time and room for, for each price, and for a rush, and what somebody should know as they change a price.
-    class Settings < Struct.new(:name, :sample, :work, :prices, :rush, :about_prices)
+    # `privacy` is a Privacy.
+    class Settings < Struct.new(:name, :sample, :work, :prices, :rush, :about_prices, :privacy)
+    end
+
+    # What setdef learns of a bakery, and the title and the address of the policy.
+    class Privacy < Data.define(:text, :title, :address)
     end
 
     # The bakery that somebody is at work in: what it is called, whether they may change it, why not, or nil, and an order that the last change

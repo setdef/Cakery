@@ -2721,6 +2721,7 @@ module Bakery
 
     class SettingsPresenter
       CAPTIONS: Hash[Symbol, [String, String]]
+      PRIVACY: ViewModels::Privacy
       @shown: ViewModels::Settings
       def initialize: (ViewModels::Settings shown) -> void
       def settings: (Output::Settings settings) -> void

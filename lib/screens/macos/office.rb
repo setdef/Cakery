@@ -340,12 +340,20 @@ module Bakery
 
       def show_about(_sender)
         app = Step::NSApplication.shared_application
-        small = { Step::NSFontAttributeName => Step::NSFont.system_font_of_size(11), Step::NSForegroundColorAttributeName => Step::NSColor.secondary_label_color }
         app.order_front_standard_about_panel_with_options({
           Step::NSAboutPanelOptionApplicationName => NAME, Step::NSAboutPanelOptionVersion => "",
           Step::NSAboutPanelOptionApplicationIcon => app.application_icon_image,
-          Step::NSAboutPanelOptionCredits => Step::NSAttributedString.alloc.init_with_string(Named[:orders, :for_the_office_of_a_bakery], attributes: small)
+          Step::NSAboutPanelOptionCredits => credits
         })
+      end
+
+      # What is under the name in About Cakery: what the app is for, and the way to the privacy policy.
+      def credits
+        privacy = Looked.at(desk.house.settings).privacy
+        small = { Step::NSFontAttributeName => Step::NSFont.system_font_of_size(11), Step::NSForegroundColorAttributeName => Step::NSColor.secondary_label_color }
+        Step::NSMutableAttributedString.alloc.init_with_string("#{Named[:orders, :for_the_office_of_a_bakery]}\n\n#{privacy.text}\n", attributes: small).tap do |text|
+          text.append_attributed_string(Step::NSAttributedString.alloc.init_with_string(privacy.title, attributes: { **small, Step::NSLinkAttributeName => Step::NSURL.url_with_string(privacy.address) }))
+        end
       end
 
       def validate_menu_item(item)

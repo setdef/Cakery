@@ -706,7 +706,15 @@ module Bakery
       attr_accessor prices: Array[Setting]
       attr_accessor rush: Setting
       attr_accessor about_prices: String
+      attr_accessor privacy: Privacy
       def self.new: () -> instance
+    end
+
+    class Privacy < Data
+      attr_reader text: String
+      attr_reader title: String
+      attr_reader address: String
+      def self.new: (text: String, title: String, address: String) -> instance
     end
 
     class Setting < Data

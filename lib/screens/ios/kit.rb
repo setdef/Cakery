@@ -316,6 +316,11 @@ module Bakery
         C::UIApplication.shared_application.open_url(C::NSURL.url_with_string(C::UIApplicationOpenSettingsURLString), options: {}, completion_handler: nil)
       end
 
+      # Opens a page of the web in the browser.
+      def open_page(address)
+        C::UIApplication.shared_application.open_url(C::NSURL.url_with_string(address), options: {}, completion_handler: nil)
+      end
+
       # Leads somebody to where iOS has whether the app may show notifications.
       def open_notification_settings
         C::UIApplication.shared_application.open_url(C::NSURL.url_with_string(C::UIApplicationOpenNotificationSettingsURLString), options: {}, completion_handler: nil)

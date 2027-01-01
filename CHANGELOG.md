@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A link to the privacy policy, in **About Cakery** on a Mac, and at the end of the settings on an iPhone and iPad.
+
 ## [0.1.0] - 2027-01-01
 
 ### Added
