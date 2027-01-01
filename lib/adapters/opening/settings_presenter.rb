@@ -14,7 +14,7 @@ module Bakery
       }.freeze
 
       # The address has the version of the app. Cutter writes it for each release, as .config/cutter.yml says.
-      PRIVACY = ViewModels::Privacy.new(text: "setdef doesn’t collect any information through Cakery.", title: "Privacy Policy", address: "https://github.com/setdef/Cakery/blob/v0.1.0/PRIVACY.md")
+      PRIVACY = ViewModels::Privacy.new(text: "setdef doesn’t collect any information through Cakery.", title: "Privacy Policy", address: "https://github.com/setdef/Cakery/blob/v0.1.1/PRIVACY.md")
 
       def initialize(shown)
         @shown = shown

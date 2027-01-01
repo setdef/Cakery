@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2027-01-01
+
 ### Added
 
 - A link to the privacy policy, in **About Cakery** on a Mac, and at the end of the settings on an iPhone and iPad.
@@ -25,5 +27,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reminders of cakes and pickups, and all pickups in a calendar.
 - Copies of the whole bakery, with a password if you want one.
 
-[Unreleased]: https://github.com/setdef/Cakery/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/setdef/Cakery/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/setdef/Cakery/releases/tag/v0.1.1
 [0.1.0]: https://github.com/setdef/Cakery/releases/tag/v0.1.0
